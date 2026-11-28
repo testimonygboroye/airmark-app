@@ -18,7 +18,7 @@ Built by [TGO DevStudio](https://github.com/testimonygboroye).
 
 ## Stack
 React + Vite + TypeScript · Tailwind CSS · Node.js + Express + TypeScript ·
-Socket.IO · MongoDB Atlas · JWT auth · Render (hosting) · PWA
+Socket.IO · MongoDB Atlas · JWT auth · Vercel (hosting) · PWA
 
 ## Status
 🚧 In active development — Tier 2 (Coordination Layer) build in progress.
