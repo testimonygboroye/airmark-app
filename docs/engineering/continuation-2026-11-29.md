@@ -38,3 +38,12 @@ No live HTTP integration test was run.
 - Review PR #1 and preserve its explicit test-target guard.
 - Confirm legacy Render auto-deploy settings only in a separately authorised configuration review.
 - Keep integration tests pointed only at local or disposable staging data.
+
+
+## Follow-up review — 29 November 2026, 16:13 Africa/Lagos
+
+Rechecked main, README, package scripts, Vercel configuration, recent commits, open PRs, issue list and CI. Main remains at 417e81d2fb4967f80503e17f8211b113dca624d0. No open non-PR issues were returned.
+
+Verified that the Airmark PR #1 branch README now names Vercel as hosting, preserving the user's Vercel-only preference; main's README has not yet received that correction because the PR is unmerged. Latest [Build Check 46276755110](https://github.com/testimonygboroye/airmark-app/actions/runs/46276755110) passed on branch commit c7273dc217ea5aa752b20f74518aebb4dde190d8.
+
+No additional application-code change or live HTTP integration test was justified. No local commands, production API calls, Render changes, secrets changes, or deployments were performed. PR #1 remains open and unmerged.
