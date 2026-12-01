@@ -21,3 +21,9 @@ GitHub Actions [Build Check #46278910213](https://github.com/testimonygboroye/ai
 The test-target guard prevents the integration suite from silently defaulting to a live service. No auth, production data, deployment settings or user records were changed. Vercel-only hosting preference is preserved.
 
 PR #1 remains open, committed, unmerged and undeployed. No production deployment occurred. Next: owner review and merge only through the normal release cycle.
+
+## Preview deployment safeguard — 1 December 2026
+
+A report commit triggered an automatic Vercel **Preview** deployment despite the daily no-deployment policy. The ready preview is [https://airmark-8vho7ao3x-testimonygboroye.vercel.app](https://airmark-8vho7ao3x-testimonygboroye.vercel.app), deployment `dpl_8obzk5BKSNNoLXS3NXQJQs22dSW5`, commit `685925a5de7225744ae1a08ab3448cf8a879f882`. This is a preview only; no production deployment or promotion occurred.
+
+To prevent additional previews from this maintenance branch, `vercel.json` now sets `git.deploymentEnabled.fix/backend-jest-tsconfig-rootdir-20261126 = false` in [commit aeb2e6f](https://github.com/testimonygboroye/airmark-app/commit/aeb2e6f09fcfe806a9d23fe11891c1614d7ac14b). A follow-up Vercel check still showed only the earlier preview, confirming no new preview was created for the guard commit. The existing READY preview cannot be canceled through the available Vercel connector.
