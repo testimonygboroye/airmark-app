@@ -17,3 +17,6 @@
 - Published [continuation report](continuation-2026-12-01.md); inspected main `417e81d2fb4967f80503e17f8211b113dca624d0`, README, backend/frontend scripts, Vercel config and PR #1.
 - PR #1 head `4df083c537d8bbdcea3a4db2aaef42735cdaa749` passed Build Check [#46278910213](https://github.com/testimonygboroye/airmark-app/actions/runs/46278910213).
 - Existing PR includes safe test-target isolation and the Vercel-only README correction. No further code change or deployment this run.
+
+
+- 1 Dec deployment-policy correction: report push triggered one automatic Vercel preview (`dpl_8obzk5BKSNNoLXS3NXQJQs22dSW5`, commit `685925a5de7225744ae1a08ab3448cf8a879f882`). No production promotion occurred. Added branch-specific `git.deploymentEnabled=false` for this maintenance branch in `vercel.json` commit `aeb2e6f09fcfe806a9d23fe11891c1614d7ac14b`; subsequent deployment lookup showed no newer preview.
