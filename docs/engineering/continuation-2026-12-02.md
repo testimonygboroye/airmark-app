@@ -34,3 +34,7 @@ The CI unit tests do not call a deployed service. No account was created, no cre
 ## Status and next actions
 
 PR #1 remains open, committed, unmerged and undeployed. Main README still contains the old Render hosting description until the PR is reviewed and merged. Keep remote account-creating integration tests restricted to disposable staging.
+
+## Deployment verification — 2 December 2026
+
+Read-only Vercel inspection found the review branch's latest Deploy Preview is still the older READY deployment [dpl_8obzk5BKSNNoLXS3NXQJQs22dSW5](https://vercel.com/testimonygboroye/airmark-app/8obzk5BKSNNoLXS3NXQJQs22dSW5), created 1 December 2026 at 14:19:54 UTC from commit 685925a5. The current PR head is 0ac940ac and has not been deployed as a new preview. The PR branch's vercel.json has git.deploymentEnabled=false for this branch, so subsequent daily report pushes are suppressed. This is preview state only; no production deployment was initiated or claimed.
