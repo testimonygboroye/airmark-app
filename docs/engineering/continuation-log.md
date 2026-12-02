@@ -20,3 +20,8 @@
 
 
 - 1 Dec deployment-policy correction: report push triggered one automatic Vercel preview (`dpl_8obzk5BKSNNoLXS3NXQJQs22dSW5`, commit `685925a5de7225744ae1a08ab3448cf8a879f882`). No production promotion occurred. Added branch-specific `git.deploymentEnabled=false` for this maintenance branch in `vercel.json` commit `aeb2e6f09fcfe806a9d23fe11891c1614d7ac14b`; subsequent deployment lookup showed no newer preview.
+
+## 2026-12-02
+- Inspected main 417e81d2, README, root/backend/frontend package manifests, Vercel configuration, open PR #1 and CI.
+- PR #1 head 0ac940ac passed Build Check #46667675780. The branch README now identifies Vercel hosting, and vercel.json disables deployments for this review branch.
+- Account-creating HTTP integration tests remain gated to explicit disposable targets. No new source change, merge or deployment.
