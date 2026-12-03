@@ -26,3 +26,8 @@
 - PR #1 head 0ac940ac passed Build Check #46667675780. The branch README now identifies Vercel hosting, and vercel.json disables deployments for this review branch.
 - Account-creating HTTP integration tests remain gated to explicit disposable targets. No new source change, merge or deployment.
 - Read-only Vercel check: existing READY preview remains on older commit 685925a5 (1 Dec); current PR head 0ac940ac has no new preview because vercel.json disables deployments for this review branch. No production deploy.
+
+## 2026-12-03
+- Inspected main `417e81d2fb4967f80503e17f8211b113dca624d0`, README, root/backend/frontend scripts, Vercel config, open PR #1/issues, test-target guard and CI. No open issues returned; main has no `docs/` directory.
+- No additional source defect; PR #1 head `5cf0d944618fe2bb8ff7aeae0b87f4c95f21612b` passed Build Check #46911911717: backend `npm ci --include=dev`, build, Jest TypeScript test-file check and isolated safety unit tests; frontend `npm ci` and build.
+- Vercel-only constraint preserved. Review branch has preview deployment disabled; existing old READY preview is not production. PR remains unmerged/undeployed. [Dated report](continuation-2026-12-03.md).
