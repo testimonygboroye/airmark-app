@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { Socket } from "socket.io";
 import { Event } from "../src/models/Event.model";
+import { Membership } from "../src/models/Membership.model";
+import { hasActiveTeamMembership } from "../src/sockets/cameraAuthorization";
 
 const eventId = "64a000000000000000000001";
 const teamId = "64a000000000000000000002";
@@ -63,5 +65,26 @@ describe("public share socket authentication", () => {
     expect(next).toHaveBeenCalledWith(expect.objectContaining({
       message: "Invalid public share link",
     }));
+  });
+});
+
+
+describe("camera signaling membership authorization", () => {
+  it("requires an active membership for the assigned team", async () => {
+    const query = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({ _id: "membership" }) };
+    jest.spyOn(Membership, "findOne").mockReturnValue(query as any);
+
+    await expect(hasActiveTeamMembership(eventId, teamId)).resolves.toBe(true);
+    expect(Membership.findOne).toHaveBeenCalledWith({ userId: eventId, teamId, status: "active" });
+    expect(query.select).toHaveBeenCalledWith("_id");
+  });
+
+  it("rejects a missing or revoked membership", async () => {
+    const query = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(null) };
+    jest.spyOn(Membership, "findOne").mockReturnValue(query as any);
+
+    await expect(hasActiveTeamMembership(eventId, teamId)).resolves.toBe(false);
+    await expect(hasActiveTeamMembership("", teamId)).resolves.toBe(false);
+    expect(Membership.findOne).toHaveBeenCalledTimes(1);
   });
 });
