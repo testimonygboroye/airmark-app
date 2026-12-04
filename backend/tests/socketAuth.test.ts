@@ -1,0 +1,67 @@
+import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
+import { Socket } from "socket.io";
+import { Event } from "../src/models/Event.model";
+
+const eventId = "64a000000000000000000001";
+const teamId = "64a000000000000000000002";
+let socketAuthMiddleware: typeof import("../src/sockets/auth.socket").socketAuthMiddleware;
+
+beforeAll(async () => {
+  process.env.MONGODB_URI ||= "mongodb://127.0.0.1:27017/airmark_ci";
+  process.env.JWT_ACCESS_SECRET ||= "ci-access-secret-not-for-production";
+  process.env.JWT_REFRESH_SECRET ||= "ci-refresh-secret-not-for-production";
+  process.env.COOKIE_SECRET ||= "ci-cookie-secret-not-for-production";
+  process.env.BREVO_API_KEY ||= "ci-brevo-key-not-for-production";
+  process.env.BREVO_SENDER_EMAIL ||= "ci@example.invalid";
+  process.env.OBS_BRIDGE_SECRET ||= "ci-obs-secret-not-for-production";
+  process.env.VAPID_PUBLIC_KEY ||= "ci-vapid-public-not-for-production";
+  process.env.VAPID_PRIVATE_KEY ||= "ci-vapid-private-not-for-production";
+
+  ({ socketAuthMiddleware } = await import("../src/sockets/auth.socket"));
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe("public share socket authentication", () => {
+  it("binds a public socket to the event and team represented by its share token", async () => {
+    jest.spyOn(Event, "findOne").mockImplementation(() => Promise.resolve({
+      _id: { toString: () => eventId },
+      teamId: { toString: () => teamId },
+    }) as any);
+
+    const socket = {
+      handshake: { auth: { publicShareToken: "event-share-token" } },
+      data: {},
+    } as unknown as Socket;
+    const next = jest.fn();
+
+    await socketAuthMiddleware(socket, next);
+
+    expect(Event.findOne).toHaveBeenCalledWith({ publicShareToken: "event-share-token" });
+    expect(socket.data).toMatchObject({
+      isPublic: true,
+      publicTeamId: teamId,
+      publicEventId: eventId,
+    });
+    expect(socket.data.userId).toMatch(/^public-/);
+    expect(next).toHaveBeenCalledWith();
+  });
+
+  it("rejects an unknown public share token", async () => {
+    jest.spyOn(Event, "findOne").mockImplementation(() => Promise.resolve(null) as any);
+
+    const socket = {
+      handshake: { auth: { publicShareToken: "invalid-share-token" } },
+      data: {},
+    } as unknown as Socket;
+    const next = jest.fn();
+
+    await socketAuthMiddleware(socket, next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({
+      message: "Invalid public share link",
+    }));
+  });
+});
