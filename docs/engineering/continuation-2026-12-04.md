@@ -44,3 +44,23 @@ Public-share viewers no longer receive unrelated private team-room broadcasts or
 - Vercel branch deployment is explicitly disabled for this review branch. The deployment-history check showed no preview for this branch; the last existing READY preview remains on the older 1 December commit and is not production.
 - No production deployment or merge was initiated.
 - Next: verify the latest-head Build Check and retain the PR1-before-PR4 review order.
+
+
+## Follow-up run — 4 December 2026, 16:18 Africa/Lagos
+
+**Current main:** [417e81d2fb4967f80503e17f8211b113dca624d0](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0)  
+**PR #4 latest head:** [de536b90f1e6c6a0c97b0dec7c64ea3db03a50d9](https://github.com/testimonygboroye/airmark-app/commit/de536b90f1e6c6a0c97b0dec7c64ea3db03a50d9)
+
+### Additional security correction
+
+Source review found that an operator's camera assignment could remain after their team membership was revoked. The socket handlers previously trusted the assignment alone for camera-ready/stopped broadcasts, and public viewers could still address an assigned operator by user ID. PR #4 now uses the shared active-membership check in addition to the event and assignment checks for public offers/ICE and authenticated camera-ready/stopped broadcasts. Added regression coverage for active, revoked and missing membership.
+
+### Verification
+
+- The first follow-up [Build Check #47364636809](https://github.com/testimonygboroye/airmark-app/actions/runs/47364636809) failed only because the new Jest mock's `mockResolvedValue` inferred `never` for its result. The mock was explicitly typed and corrected.
+- Latest-head [Build Check #47365021820](https://github.com/testimonygboroye/airmark-app/actions/runs/47365021820) passed backend production build, test-file TypeScript check, isolated unit tests and frontend production build.
+- No local tests were run. No production event, socket, team membership or camera data was changed.
+
+### Release state
+
+PR #4 remains draft and stacked on PR #1; both are unmerged and undeployed. The review branch's Vercel deployment is disabled; no deployment action was initiated. The branch README identifies Vercel hosting. Next: review PR #1 first, then PR #4, and re-run checks after any base update.
