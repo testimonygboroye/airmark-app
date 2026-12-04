@@ -39,3 +39,5 @@
 - Build Check #47361059039 passed backend build, test TypeScript check, 8 unit tests and frontend build on the immediately preceding code head; latest Vercel-guard/report head still requires its own check.
 - PR #4 is draft, stacked on PR #1, unmerged and undeployed. No Vercel deployment was found for this branch; the last existing preview remains on the 1 Dec commit.
 - [Dated report](continuation-2026-12-04.md).
+
+- 4 Dec follow-up: added active-team-membership checks for public operator offers/ICE and authenticated camera-ready/stopped events; tests cover active/revoked/missing membership. Initial test mock typecheck failed, corrected; latest-head Build Check #47365021820 passed backend build/test typecheck/unit tests and frontend build. PR #4 remains stacked, draft, unmerged and undeployed.
