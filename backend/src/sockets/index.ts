@@ -50,7 +50,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         if (!publicEventId || !publicTeamId || !isObjectId(targetUserId)) return;
         if (!payload.sdp || typeof payload.sdp !== "object") return;
 
-        const [event, liveAssignment] = await Promise.all([
+        const [event, liveAssignment, membership] = await Promise.all([
           Event.findOne({ _id: publicEventId, teamId: publicTeamId, status: "live" }).select("_id").lean(),
           CameraAssignment.findOne({
             eventId: publicEventId,
@@ -59,9 +59,8 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
             isLive: true,
           }).select("_id").lean(),
           hasActiveTeamMembership(targetUserId, publicTeamId),
-          hasActiveTeamMembership(targetUserId, publicTeamId),
         ]);
-        if (!event || !liveAssignment || !(await hasActiveTeamMembership(targetUserId, publicTeamId))) return;
+        if (!event || !liveAssignment || !membership) return;
 
         io!.to(`user:${targetUserId}`).emit("webrtc:offer", {
           ...payload,
@@ -89,7 +88,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         if (!publicEventId || !publicTeamId || !isObjectId(targetUserId)) return;
         if (!payload.candidate || typeof payload.candidate !== "object") return;
 
-        const [event, liveAssignment] = await Promise.all([
+        const [event, liveAssignment, membership] = await Promise.all([
           Event.findOne({ _id: publicEventId, teamId: publicTeamId, status: "live" }).select("_id").lean(),
           CameraAssignment.findOne({
             eventId: publicEventId,
@@ -97,8 +96,9 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
             operatorUserId: targetUserId,
             isLive: true,
           }).select("_id").lean(),
+          hasActiveTeamMembership(targetUserId, publicTeamId),
         ]);
-        if (!event || !liveAssignment || !(await hasActiveTeamMembership(targetUserId, publicTeamId))) return;
+        if (!event || !liveAssignment || !membership) return;
 
         io!.to(`user:${targetUserId}`).emit("webrtc:ice-candidate", {
           ...payload,
@@ -116,7 +116,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
     socket.on("webrtc:camera-ready", async (payload: { eventId: string; teamId: string }) => {
       if (isPublic || !isObjectId(payload?.eventId) || !isObjectId(payload?.teamId)) return;
 
-      const [event, assignment] = await Promise.all([
+      const [event, assignment, membership] = await Promise.all([
         Event.findOne({ _id: payload.eventId, teamId: payload.teamId, status: "live" }).select("_id").lean(),
         CameraAssignment.findOne({
           eventId: payload.eventId,
@@ -125,7 +125,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         }).select("_id isLive").lean(),
         hasActiveTeamMembership(userId, payload.teamId),
       ]);
-      if (!event || !assignment || !(await hasActiveTeamMembership(userId, payload.teamId))) return;
+      if (!event || !assignment || !membership) return;
 
       const update = { eventId: payload.eventId, teamId: payload.teamId, operatorUserId: userId };
       io!.to(`team:${payload.teamId}`).emit("webrtc:camera-ready", update);
@@ -137,7 +137,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
     socket.on("webrtc:camera-stopped", async (payload: { eventId: string; teamId: string }) => {
       if (isPublic || !isObjectId(payload?.eventId) || !isObjectId(payload?.teamId)) return;
 
-      const [event, assignment] = await Promise.all([
+      const [event, assignment, membership] = await Promise.all([
         Event.findOne({ _id: payload.eventId, teamId: payload.teamId }).select("_id").lean(),
         CameraAssignment.findOne({
           eventId: payload.eventId,
@@ -146,7 +146,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         }).select("_id").lean(),
         hasActiveTeamMembership(userId, payload.teamId),
       ]);
-      if (!event || !assignment || !(await hasActiveTeamMembership(userId, payload.teamId))) return;
+      if (!event || !assignment || !membership) return;
 
       const update = { eventId: payload.eventId, teamId: payload.teamId, operatorUserId: userId };
       io!.to(`team:${payload.teamId}`).emit("webrtc:camera-stopped", update);
