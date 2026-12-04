@@ -41,3 +41,5 @@
 - [Dated report](continuation-2026-12-04.md).
 
 - 4 Dec follow-up: added active-team-membership checks for public operator offers/ICE and authenticated camera-ready/stopped events; tests cover active/revoked/missing membership. Initial test mock typecheck failed, corrected; latest-head Build Check #47365021820 passed backend build/test typecheck/unit tests and frontend build. PR #4 remains stacked, draft, unmerged and undeployed.
+
+- Final report-head Build Check #47365602661 passed on `10439d1d`; backend build/typecheck/unit tests and frontend build passed. Vercel preview guard remains in place; no deployment.
