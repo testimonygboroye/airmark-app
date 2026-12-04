@@ -71,7 +71,7 @@ describe("public share socket authentication", () => {
 
 describe("camera signaling membership authorization", () => {
   it("requires an active membership for the assigned team", async () => {
-    const query = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue({ _id: "membership" }) };
+    const query = { select: jest.fn().mockReturnThis(), lean: jest.fn<() => Promise<{ _id: string } | null>>().mockResolvedValue({ _id: "membership" }) };
     jest.spyOn(Membership, "findOne").mockReturnValue(query as any);
 
     await expect(hasActiveTeamMembership(eventId, teamId)).resolves.toBe(true);
@@ -80,7 +80,7 @@ describe("camera signaling membership authorization", () => {
   });
 
   it("rejects a missing or revoked membership", async () => {
-    const query = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(null) };
+    const query = { select: jest.fn().mockReturnThis(), lean: jest.fn<() => Promise<{ _id: string } | null>>().mockResolvedValue(null) };
     jest.spyOn(Membership, "findOne").mockReturnValue(query as any);
 
     await expect(hasActiveTeamMembership(eventId, teamId)).resolves.toBe(false);
