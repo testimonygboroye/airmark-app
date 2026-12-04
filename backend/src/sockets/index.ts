@@ -32,7 +32,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
       // A public share is event-scoped. Never join the private team room:
       // that room carries internal event, camera, OBS and coordination data.
       socket.join(`public-event:${publicEventId}`);
-      socket.emit("connection:ready", { publicEventId });
+      socket.emit("connection:ready", { teams: [], publicEventId });
     } else {
       try {
         const memberships = await Membership.find({ userId, status: "active" }).select("teamId");
@@ -123,7 +123,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
       ]);
       if (!event || !assignment) return;
 
-      const update = { eventId: payload.eventId, operatorUserId: userId };
+      const update = { eventId: payload.eventId, teamId: payload.teamId, operatorUserId: userId };
       io!.to(`team:${payload.teamId}`).emit("webrtc:camera-ready", update);
       if (assignment.isLive) {
         io!.to(`public-event:${payload.eventId}`).emit("webrtc:camera-ready", update);
