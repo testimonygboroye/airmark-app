@@ -143,7 +143,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
       ]);
       if (!event || !assignment) return;
 
-      const update = { eventId: payload.eventId, operatorUserId: userId };
+      const update = { eventId: payload.eventId, teamId: payload.teamId, operatorUserId: userId };
       io!.to(`team:${payload.teamId}`).emit("webrtc:camera-stopped", update);
       io!.to(`public-event:${payload.eventId}`).emit("webrtc:camera-stopped", update);
     });
