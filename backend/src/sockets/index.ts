@@ -6,6 +6,7 @@ import { socketAuthMiddleware, AuthenticatedSocket } from "./auth.socket";
 import { Membership } from "../models/Membership.model";
 import { Event } from "../models/Event.model";
 import { CameraAssignment } from "../models/CameraAssignment.model";
+import { hasActiveTeamMembership } from "./cameraAuthorization";
 
 let io: SocketServer | null = null;
 
@@ -57,8 +58,10 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
             operatorUserId: targetUserId,
             isLive: true,
           }).select("_id").lean(),
+          hasActiveTeamMembership(targetUserId, publicTeamId),
+          hasActiveTeamMembership(targetUserId, publicTeamId),
         ]);
-        if (!event || !liveAssignment) return;
+        if (!event || !liveAssignment || !(await hasActiveTeamMembership(targetUserId, publicTeamId))) return;
 
         io!.to(`user:${targetUserId}`).emit("webrtc:offer", {
           ...payload,
@@ -95,7 +98,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
             isLive: true,
           }).select("_id").lean(),
         ]);
-        if (!event || !liveAssignment) return;
+        if (!event || !liveAssignment || !(await hasActiveTeamMembership(targetUserId, publicTeamId))) return;
 
         io!.to(`user:${targetUserId}`).emit("webrtc:ice-candidate", {
           ...payload,
@@ -120,8 +123,9 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
           teamId: payload.teamId,
           operatorUserId: userId,
         }).select("_id isLive").lean(),
+        hasActiveTeamMembership(userId, payload.teamId),
       ]);
-      if (!event || !assignment) return;
+      if (!event || !assignment || !(await hasActiveTeamMembership(userId, payload.teamId))) return;
 
       const update = { eventId: payload.eventId, teamId: payload.teamId, operatorUserId: userId };
       io!.to(`team:${payload.teamId}`).emit("webrtc:camera-ready", update);
@@ -140,8 +144,9 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
           teamId: payload.teamId,
           operatorUserId: userId,
         }).select("_id").lean(),
+        hasActiveTeamMembership(userId, payload.teamId),
       ]);
-      if (!event || !assignment) return;
+      if (!event || !assignment || !(await hasActiveTeamMembership(userId, payload.teamId))) return;
 
       const update = { eventId: payload.eventId, teamId: payload.teamId, operatorUserId: userId };
       io!.to(`team:${payload.teamId}`).emit("webrtc:camera-stopped", update);
