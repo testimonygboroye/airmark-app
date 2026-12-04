@@ -31,3 +31,11 @@
 - Inspected main `417e81d2fb4967f80503e17f8211b113dca624d0`, README, root/backend/frontend scripts, Vercel config, open PR #1/issues, test-target guard and CI. No open issues returned; main has no `docs/` directory.
 - No additional source defect; PR #1 head `5cf0d944618fe2bb8ff7aeae0b87f4c95f21612b` passed Build Check #46911911717: backend `npm ci --include=dev`, build, Jest TypeScript test-file check and isolated safety unit tests; frontend `npm ci` and build.
 - Vercel-only constraint preserved. Review branch has preview deployment disabled; existing old READY preview is not production. PR remains unmerged/undeployed. [Dated report](continuation-2026-12-03.md).
+
+
+## 2026-12-04
+- Inspected main `417e81d2fb4967f80503e17f8211b113dca624d0`, README, root/backend/frontend scripts, Vercel config, open PRs/issues and public Socket.IO flows.
+- Found that public-share sockets joined the private team room and could submit arbitrary team camera signals. PR #4 now scopes public sockets to an event-only room, validates the live assigned operator, blocks public camera-control/answer events and adds socket-auth regression tests. Head `2e535d32daadcad5ce97621fc67c5b6f5ab6578f` includes a branch-specific Vercel preview-disable rule.
+- Build Check #47361059039 passed backend build, test TypeScript check, 8 unit tests and frontend build on the immediately preceding code head; latest Vercel-guard/report head still requires its own check.
+- PR #4 is draft, stacked on PR #1, unmerged and undeployed. No Vercel deployment was found for this branch; the last existing preview remains on the 1 Dec commit.
+- [Dated report](continuation-2026-12-04.md).
