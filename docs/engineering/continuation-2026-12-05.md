@@ -70,3 +70,15 @@ Backend npm ci reported 38 dependency advisories (24 moderate, 11 high, 3 critic
 
 ### Next actions
 Review the WebRTC signaling changes and their CI result before merge. Capture the complete backend npm audit advisory details, prioritize reachable production dependencies, and avoid unrelated or breaking upgrades.
+
+## Final verification — 5 December 2026
+
+Added a pure public-socket event-binding predicate and regression tests proving that a target must be a public socket for the exact event and team; mismatched event IDs, team IDs and authenticated sockets are rejected. Final code head: eb7f0f639045289f0133739e696493fb91299788.
+
+[Build Check #47535695229](https://github.com/testimonygboroye/airmark-app/actions/runs/47535695229) passed both jobs:
+- Backend production build.
+- Test-file TypeScript check with npx tsc -p tsconfig.jest.json --noEmit.
+- Isolated safety unit tests, including active/revoked membership, assigned-operator direction and public socket event binding.
+- Frontend production build.
+
+The first new-head test-typecheck failure and correction are documented above. PR #4 remains draft/open/unmerged/undeployed.
