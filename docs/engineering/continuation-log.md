@@ -43,3 +43,8 @@
 - 4 Dec follow-up: added active-team-membership checks for public operator offers/ICE and authenticated camera-ready/stopped events; tests cover active/revoked/missing membership. Initial test mock typecheck failed, corrected; latest-head Build Check #47365021820 passed backend build/test typecheck/unit tests and frontend build. PR #4 remains stacked, draft, unmerged and undeployed.
 
 - Final report-head Build Check #47365602661 passed on `10439d1d`; backend build/typecheck/unit tests and frontend build passed. Vercel preview guard remains in place; no deployment.
+
+
+## 2026-12-05
+- Inspected main, README, backend/frontend scripts, Vercel config, open PRs, CI and Socket.IO membership authorization. PR #1 head c245003 passed #47360887063; PR #4 head aaa8613 passed #47366458210. Main CI #38373437216 still fails TS6059; PR #1 contains rootDir '.' correction and Vercel hosting README fix; PR #4 is stacked on PR #1 with active-membership checks. No new source change, merge or deployment.
+- [Dated report](continuation-2026-12-05.md).
