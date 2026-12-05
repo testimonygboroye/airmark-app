@@ -6,7 +6,7 @@ import { socketAuthMiddleware, AuthenticatedSocket } from "./auth.socket";
 import { Membership } from "../models/Membership.model";
 import { Event } from "../models/Event.model";
 import { CameraAssignment } from "../models/CameraAssignment.model";
-import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId } from "./cameraAuthorization";
+import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId, isPublicSocketBoundToEvent } from "./cameraAuthorization";
 
 let io: SocketServer | null = null;
 
@@ -23,9 +23,7 @@ async function hasPublicSocketForEvent(userId: string, eventId: string, teamId: 
       publicTeamId?: string;
       publicEventId?: string;
     };
-    return data.isPublic === true &&
-      data.publicTeamId === teamId &&
-      data.publicEventId === eventId;
+    return isPublicSocketBoundToEvent(data, eventId, teamId);
   });
 }
 
