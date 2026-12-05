@@ -6,12 +6,27 @@ import { socketAuthMiddleware, AuthenticatedSocket } from "./auth.socket";
 import { Membership } from "../models/Membership.model";
 import { Event } from "../models/Event.model";
 import { CameraAssignment } from "../models/CameraAssignment.model";
-import { hasActiveTeamMembership } from "./cameraAuthorization";
+import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId } from "./cameraAuthorization";
 
 let io: SocketServer | null = null;
 
 function isObjectId(value: unknown): value is string {
   return typeof value === "string" && Types.ObjectId.isValid(value);
+}
+
+async function hasPublicSocketForEvent(userId: string, eventId: string, teamId: string): Promise<boolean> {
+  if (!io) return false;
+  const sockets = await io.in("user:" + userId).fetchSockets();
+  return sockets.some((target) => {
+    const data = target.data as {
+      isPublic?: boolean;
+      publicTeamId?: string;
+      publicEventId?: string;
+    };
+    return data.isPublic === true &&
+      data.publicTeamId === teamId &&
+      data.publicEventId === eventId;
+  });
 }
 
 export function initializeSocketServer(httpServer: HttpServer): SocketServer {
@@ -44,7 +59,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
       }
     }
 
-    socket.on("webrtc:offer", async (payload: { toUserId: string; sdp?: unknown }) => {
+    socket.on("webrtc:offer", async (payload: { toUserId: string; eventId?: string; sdp?: unknown }) => {
       if (isPublic) {
         const targetUserId = payload?.toUserId;
         if (!publicEventId || !publicTeamId || !isObjectId(targetUserId)) return;
@@ -62,7 +77,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         ]);
         if (!event || !liveAssignment || !membership) return;
 
-        io!.to(`user:${targetUserId}`).emit("webrtc:offer", {
+        io!.to("user:" + targetUserId).emit("webrtc:offer", {
           ...payload,
           fromUserId: userId,
           eventId: publicEventId,
@@ -70,19 +85,43 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         return;
       }
 
-      if (payload?.toUserId) {
-        io!.to(`user:${payload.toUserId}`).emit("webrtc:offer", { ...payload, fromUserId: userId });
+      const targetUserId = payload?.toUserId;
+      const eventId = payload?.eventId;
+      if (!isObjectId(targetUserId) || !isObjectId(eventId)) return;
+      if (!payload.sdp || typeof payload.sdp !== "object") return;
+      if (!(await canRelayAuthenticatedCameraSignal(userId, targetUserId, eventId, "offer"))) return;
+
+      io!.to("user:" + targetUserId).emit("webrtc:offer", {
+        ...payload,
+        fromUserId: userId,
+        eventId,
+      });
+    });
+
+    socket.on("webrtc:answer", async (payload: { toUserId: string; eventId?: string; sdp?: unknown }) => {
+      if (isPublic) return;
+
+      const targetUserId = payload?.toUserId;
+      const eventId = payload?.eventId;
+      if (typeof targetUserId !== "string" || !isObjectId(eventId)) return;
+      if (!payload.sdp || typeof payload.sdp !== "object") return;
+
+      if (targetUserId.startsWith("public-")) {
+        const teamId = await getAuthorizedOperatorEventTeamId(userId, eventId);
+        if (!teamId || !(await hasPublicSocketForEvent(targetUserId, eventId, teamId))) return;
+      } else {
+        if (!isObjectId(targetUserId)) return;
+        if (!(await canRelayAuthenticatedCameraSignal(userId, targetUserId, eventId, "answer"))) return;
       }
+
+      io!.to("user:" + targetUserId).emit("webrtc:answer", {
+        ...payload,
+        fromUserId: userId,
+        eventId,
+      });
     });
 
-    socket.on("webrtc:answer", (payload: { toUserId: string }) => {
-      // Public viewers initiate the peer connection; only the assigned
-      // authenticated operator may answer them.
-      if (isPublic || !payload?.toUserId) return;
-      io!.to(`user:${payload.toUserId}`).emit("webrtc:answer", { ...payload, fromUserId: userId });
-    });
-
-    socket.on("webrtc:ice-candidate", async (payload: { toUserId: string; candidate?: unknown }) => {
+    socket.on("webrtc:ice-candidate", async (payload: { toUserId: string; eventId?: string; candidate?: unknown }) => {
       if (isPublic) {
         const targetUserId = payload?.toUserId;
         if (!publicEventId || !publicTeamId || !isObjectId(targetUserId)) return;
@@ -100,7 +139,7 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         ]);
         if (!event || !liveAssignment || !membership) return;
 
-        io!.to(`user:${targetUserId}`).emit("webrtc:ice-candidate", {
+        io!.to("user:" + targetUserId).emit("webrtc:ice-candidate", {
           ...payload,
           fromUserId: userId,
           eventId: publicEventId,
@@ -108,9 +147,24 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
         return;
       }
 
-      if (payload?.toUserId) {
-        io!.to(`user:${payload.toUserId}`).emit("webrtc:ice-candidate", { ...payload, fromUserId: userId });
+      const targetUserId = payload?.toUserId;
+      const eventId = payload?.eventId;
+      if (typeof targetUserId !== "string" || !isObjectId(eventId)) return;
+      if (!payload.candidate || typeof payload.candidate !== "object") return;
+
+      if (targetUserId.startsWith("public-")) {
+        const teamId = await getAuthorizedOperatorEventTeamId(userId, eventId);
+        if (!teamId || !(await hasPublicSocketForEvent(targetUserId, eventId, teamId))) return;
+      } else {
+        if (!isObjectId(targetUserId)) return;
+        if (!(await canRelayAuthenticatedCameraSignal(userId, targetUserId, eventId, "ice"))) return;
       }
+
+      io!.to("user:" + targetUserId).emit("webrtc:ice-candidate", {
+        ...payload,
+        fromUserId: userId,
+        eventId,
+      });
     });
 
     socket.on("webrtc:camera-ready", async (payload: { eventId: string; teamId: string }) => {
