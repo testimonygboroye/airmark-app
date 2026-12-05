@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals"
 import { Socket } from "socket.io";
 import { Event } from "../src/models/Event.model";
 import { Membership } from "../src/models/Membership.model";
-import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId } from "../src/sockets/cameraAuthorization";
+import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId, isPublicSocketBoundToEvent } from "../src/sockets/cameraAuthorization";
 import { CameraAssignment } from "../src/models/CameraAssignment.model";
 
 const eventId = "64a000000000000000000001";
@@ -178,5 +178,30 @@ describe("event-scoped WebRTC signaling authorization", () => {
     jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
 
     await expect(getAuthorizedOperatorEventTeamId(senderUserId, eventId)).resolves.toBeNull();
+  });
+});
+
+
+describe("public socket event binding", () => {
+  it("accepts only a public socket bound to the exact event and team", () => {
+    expect(isPublicSocketBoundToEvent({
+      isPublic: true,
+      publicEventId: eventId,
+      publicTeamId: teamId,
+    }, eventId, teamId)).toBe(true);
+  });
+
+  it("rejects a socket bound to a different event or team", () => {
+    const scope = { isPublic: true, publicEventId: eventId, publicTeamId: teamId };
+    expect(isPublicSocketBoundToEvent(scope, "64a000000000000000000003", teamId)).toBe(false);
+    expect(isPublicSocketBoundToEvent(scope, eventId, "64a000000000000000000004")).toBe(false);
+  });
+
+  it("rejects authenticated sockets even when event and team IDs match", () => {
+    expect(isPublicSocketBoundToEvent({
+      isPublic: false,
+      publicEventId: eventId,
+      publicTeamId: teamId,
+    }, eventId, teamId)).toBe(false);
   });
 });
