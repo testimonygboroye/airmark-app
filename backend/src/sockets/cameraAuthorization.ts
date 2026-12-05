@@ -7,3 +7,78 @@ export async function hasActiveTeamMembership(userId: string, teamId: string): P
     .lean();
   return Boolean(membership);
 }
+
+
+export type CameraSignalDirection = "offer" | "answer" | "ice";
+
+async function getLiveEventTeamId(eventId: string): Promise<string | null> {
+  const event = await Event.findOne({ _id: eventId, status: "live" })
+    .select("_id teamId")
+    .lean();
+  return event?.teamId ? event.teamId.toString() : null;
+}
+
+/**
+ * Only relay authenticated camera signalling inside the event's active team.
+ * Offers must target the assigned live operator; answers must come from that
+ * operator; ICE candidates must involve the assigned operator.
+ */
+export async function canRelayAuthenticatedCameraSignal(
+  senderUserId: string,
+  targetUserId: string,
+  eventId: string,
+  direction: CameraSignalDirection,
+): Promise<boolean> {
+  if (!senderUserId || !targetUserId || !eventId) return false;
+
+  const teamId = await getLiveEventTeamId(eventId);
+  if (!teamId) return false;
+
+  const [senderMembership, targetMembership] = await Promise.all([
+    hasActiveTeamMembership(senderUserId, teamId),
+    hasActiveTeamMembership(targetUserId, teamId),
+  ]);
+  if (!senderMembership || !targetMembership) return false;
+
+  const operatorUserId = direction === "offer"
+    ? targetUserId
+    : direction === "answer"
+      ? senderUserId
+      : { $in: [senderUserId, targetUserId] };
+
+  const assignment = await CameraAssignment.findOne({
+    eventId,
+    teamId,
+    operatorUserId,
+    isLive: true,
+  }).select("_id").lean();
+
+  return Boolean(assignment);
+}
+
+/**
+ * Resolve the team only when the authenticated sender is an active member
+ * and the assigned operator for a live event. Used for replies to a public
+ * viewer whose temporary socket ID is not a MongoDB ObjectId.
+ */
+export async function getAuthorizedOperatorEventTeamId(
+  userId: string,
+  eventId: string,
+): Promise<string | null> {
+  if (!userId || !eventId) return null;
+
+  const teamId = await getLiveEventTeamId(eventId);
+  if (!teamId) return null;
+
+  const [membership, assignment] = await Promise.all([
+    hasActiveTeamMembership(userId, teamId),
+    CameraAssignment.findOne({
+      eventId,
+      teamId,
+      operatorUserId: userId,
+      isLive: true,
+    }).select("_id").lean(),
+  ]);
+
+  return membership && assignment ? teamId : null;
+}
