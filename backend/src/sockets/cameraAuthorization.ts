@@ -84,3 +84,20 @@ export async function getAuthorizedOperatorEventTeamId(
 
   return membership && assignment ? teamId : null;
 }
+
+
+export interface PublicSocketEventScope {
+  isPublic?: boolean;
+  publicTeamId?: string;
+  publicEventId?: string;
+}
+
+export function isPublicSocketBoundToEvent(
+  data: PublicSocketEventScope,
+  eventId: string,
+  teamId: string,
+): boolean {
+  return data.isPublic === true &&
+    data.publicTeamId === teamId &&
+    data.publicEventId === eventId;
+}
