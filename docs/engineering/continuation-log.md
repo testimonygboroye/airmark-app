@@ -31,3 +31,36 @@
 - Inspected main `417e81d2fb4967f80503e17f8211b113dca624d0`, README, root/backend/frontend scripts, Vercel config, open PR #1/issues, test-target guard and CI. No open issues returned; main has no `docs/` directory.
 - No additional source defect; PR #1 head `5cf0d944618fe2bb8ff7aeae0b87f4c95f21612b` passed Build Check #46911911717: backend `npm ci --include=dev`, build, Jest TypeScript test-file check and isolated safety unit tests; frontend `npm ci` and build.
 - Vercel-only constraint preserved. Review branch has preview deployment disabled; existing old READY preview is not production. PR remains unmerged/undeployed. [Dated report](continuation-2026-12-03.md).
+
+
+## 2026-12-04
+- Inspected main `417e81d2fb4967f80503e17f8211b113dca624d0`, README, root/backend/frontend scripts, Vercel config, open PRs/issues and public Socket.IO flows.
+- Found that public-share sockets joined the private team room and could submit arbitrary team camera signals. PR #4 now scopes public sockets to an event-only room, validates the live assigned operator, blocks public camera-control/answer events and adds socket-auth regression tests. Head `2e535d32daadcad5ce97621fc67c5b6f5ab6578f` includes a branch-specific Vercel preview-disable rule.
+- Build Check #47361059039 passed backend build, test TypeScript check, 8 unit tests and frontend build on the immediately preceding code head; latest Vercel-guard/report head still requires its own check.
+- PR #4 is draft, stacked on PR #1, unmerged and undeployed. No Vercel deployment was found for this branch; the last existing preview remains on the 1 Dec commit.
+- [Dated report](continuation-2026-12-04.md).
+
+- 4 Dec follow-up: added active-team-membership checks for public operator offers/ICE and authenticated camera-ready/stopped events; tests cover active/revoked/missing membership. Initial test mock typecheck failed, corrected; latest-head Build Check #47365021820 passed backend build/test typecheck/unit tests and frontend build. PR #4 remains stacked, draft, unmerged and undeployed.
+
+- Final report-head Build Check #47365602661 passed on `10439d1d`; backend build/typecheck/unit tests and frontend build passed. Vercel preview guard remains in place; no deployment.
+
+
+## 2026-12-05
+- Inspected main, README, backend/frontend scripts, Vercel config, open PRs, CI and Socket.IO membership authorization. PR #1 head c245003 passed #47360887063; PR #4 head aaa8613 passed #47366458210. Main CI #38373437216 still fails TS6059; PR #1 contains rootDir '.' correction and Vercel hosting README fix; PR #4 is stacked on PR #1 with active-membership checks. No new source change, merge or deployment.
+- [Dated report](continuation-2026-12-05.md).
+
+
+## Final report-head verification
+- The final PR #4 report/log head `4d7c2c74e81d8c24a20e04f1a2e0d903759315a0` passed Build Check [#47532523279](https://github.com/testimonygboroye/airmark-app/actions/runs/47532523279): backend build, test TypeScript check, isolated unit tests and frontend build. The main-branch TS6059 failure remains until PR #1 is integrated; PR #1's own check also passed earlier.
+
+## 2026-12-05
+
+- Inspected main 417e81d2, README, backend/frontend package scripts and lockfiles, socket auth/authorization, event/camera models, public audience hooks and open PRs/issues.
+- Found authenticated WebRTC offer/answer/ICE relays trusted arbitrary target user IDs. Added live-event, active-team-membership and assigned-camera-operator checks; public socket replies must match the exact event/team.
+- Updated backend/src/sockets/cameraAuthorization.ts, backend/src/sockets/index.ts and backend/tests/socketAuth.test.ts.
+- Initial CI #47534923578 caught Jest/Mongoose mock typing errors; corrected them. Latest Build Check #47535178883 passed backend build, test-file type check, safety unit tests and frontend build.
+- Backend npm ci reported 38 advisories (24 moderate, 11 high, 3 critical); full advisory detail not available in logs. No blind upgrades.
+- PR #4 remains draft/open/unmerged/undeployed and is stacked on PR #1. No production data or deployment touched.
+- Dated report: docs/engineering/continuation-2026-12-05.md.
+
+- Final Airmark PR #4 code head eb7f0f639045289f0133739e696493fb91299788 added exact public socket event/team binding regression tests; Build Check #47535695229 passed backend build, Jest test-file TypeScript check, isolated security tests and frontend build.
