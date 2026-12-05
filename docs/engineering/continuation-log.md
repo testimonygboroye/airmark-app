@@ -62,3 +62,5 @@
 - Backend npm ci reported 38 advisories (24 moderate, 11 high, 3 critical); full advisory detail not available in logs. No blind upgrades.
 - PR #4 remains draft/open/unmerged/undeployed and is stacked on PR #1. No production data or deployment touched.
 - Dated report: docs/engineering/continuation-2026-12-05.md.
+
+- Final Airmark PR #4 code head eb7f0f639045289f0133739e696493fb91299788 added exact public socket event/team binding regression tests; Build Check #47535695229 passed backend build, Jest test-file TypeScript check, isolated security tests and frontend build.
