@@ -1,4 +1,6 @@
 import { Membership } from "../models/Membership.model";
+import { Event } from "../models/Event.model";
+import { CameraAssignment } from "../models/CameraAssignment.model";
 
 export async function hasActiveTeamMembership(userId: string, teamId: string): Promise<boolean> {
   if (!userId || !teamId) return false;
