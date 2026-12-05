@@ -52,3 +52,13 @@
 
 ## Final report-head verification
 - The final PR #4 report/log head `4d7c2c74e81d8c24a20e04f1a2e0d903759315a0` passed Build Check [#47532523279](https://github.com/testimonygboroye/airmark-app/actions/runs/47532523279): backend build, test TypeScript check, isolated unit tests and frontend build. The main-branch TS6059 failure remains until PR #1 is integrated; PR #1's own check also passed earlier.
+
+## 2026-12-05
+
+- Inspected main 417e81d2, README, backend/frontend package scripts and lockfiles, socket auth/authorization, event/camera models, public audience hooks and open PRs/issues.
+- Found authenticated WebRTC offer/answer/ICE relays trusted arbitrary target user IDs. Added live-event, active-team-membership and assigned-camera-operator checks; public socket replies must match the exact event/team.
+- Updated backend/src/sockets/cameraAuthorization.ts, backend/src/sockets/index.ts and backend/tests/socketAuth.test.ts.
+- Initial CI #47534923578 caught Jest/Mongoose mock typing errors; corrected them. Latest Build Check #47535178883 passed backend build, test-file type check, safety unit tests and frontend build.
+- Backend npm ci reported 38 advisories (24 moderate, 11 high, 3 critical); full advisory detail not available in logs. No blind upgrades.
+- PR #4 remains draft/open/unmerged/undeployed and is stacked on PR #1. No production data or deployment touched.
+- Dated report: docs/engineering/continuation-2026-12-05.md.
