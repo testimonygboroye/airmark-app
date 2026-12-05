@@ -99,7 +99,7 @@ describe("event-scoped WebRTC signaling authorization", () => {
   function query(value: unknown) {
     return {
       select: jest.fn().mockReturnThis(),
-      lean: jest.fn().mockResolvedValue(value),
+      lean: jest.fn<() => Promise<unknown>>().mockResolvedValue(value),
     };
   }
 
@@ -109,7 +109,7 @@ describe("event-scoped WebRTC signaling authorization", () => {
     const assignment = jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
 
     await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "offer")).resolves.toBe(true);
-    expect(assignment).toHaveBeenCalledWith({
+    expect((assignment as any).mock.calls[0][0]).toEqual({
       eventId,
       teamId,
       operatorUserId: targetUserId,
@@ -142,7 +142,7 @@ describe("event-scoped WebRTC signaling authorization", () => {
     const assignment = jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
 
     await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "answer")).resolves.toBe(true);
-    expect(assignment).toHaveBeenCalledWith({
+    expect((assignment as any).mock.calls[0][0]).toEqual({
       eventId,
       teamId,
       operatorUserId: senderUserId,
@@ -156,7 +156,7 @@ describe("event-scoped WebRTC signaling authorization", () => {
     const assignment = jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
 
     await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "ice")).resolves.toBe(true);
-    expect(assignment).toHaveBeenCalledWith({
+    expect((assignment as any).mock.calls[0][0]).toEqual({
       eventId,
       teamId,
       operatorUserId: { $in: [senderUserId, targetUserId] },
