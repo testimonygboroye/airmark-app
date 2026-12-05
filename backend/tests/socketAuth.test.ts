@@ -2,7 +2,8 @@ import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals"
 import { Socket } from "socket.io";
 import { Event } from "../src/models/Event.model";
 import { Membership } from "../src/models/Membership.model";
-import { hasActiveTeamMembership } from "../src/sockets/cameraAuthorization";
+import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId } from "../src/sockets/cameraAuthorization";
+import { CameraAssignment } from "../src/models/CameraAssignment.model";
 
 const eventId = "64a000000000000000000001";
 const teamId = "64a000000000000000000002";
@@ -86,5 +87,96 @@ describe("camera signaling membership authorization", () => {
     await expect(hasActiveTeamMembership(eventId, teamId)).resolves.toBe(false);
     await expect(hasActiveTeamMembership("", teamId)).resolves.toBe(false);
     expect(Membership.findOne).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe("event-scoped WebRTC signaling authorization", () => {
+  const senderUserId = "64a000000000000000000010";
+  const targetUserId = "64a000000000000000000011";
+  const liveEvent = { teamId: { toString: () => teamId } };
+
+  function query(value: unknown) {
+    return {
+      select: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(value),
+    };
+  }
+
+  it("allows a director offer only to an active member assigned as the live operator", async () => {
+    jest.spyOn(Event, "findOne").mockReturnValue(query(liveEvent) as any);
+    jest.spyOn(Membership, "findOne").mockReturnValue(query({ _id: "membership" }) as any);
+    const assignment = jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
+
+    await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "offer")).resolves.toBe(true);
+    expect(assignment).toHaveBeenCalledWith({
+      eventId,
+      teamId,
+      operatorUserId: targetUserId,
+      isLive: true,
+    });
+  });
+
+  it("rejects signals when the event is not live", async () => {
+    jest.spyOn(Event, "findOne").mockReturnValue(query(null) as any);
+    const membership = jest.spyOn(Membership, "findOne");
+
+    await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "offer")).resolves.toBe(false);
+    expect(membership).not.toHaveBeenCalled();
+  });
+
+  it("rejects signals when either participant is no longer an active team member", async () => {
+    jest.spyOn(Event, "findOne").mockReturnValue(query(liveEvent) as any);
+    jest.spyOn(Membership, "findOne").mockImplementation((filter: any) =>
+      query(filter.userId === targetUserId ? null : { _id: "membership" }) as any
+    );
+    const assignment = jest.spyOn(CameraAssignment, "findOne");
+
+    await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "offer")).resolves.toBe(false);
+    expect(assignment).not.toHaveBeenCalled();
+  });
+
+  it("requires the sender to be the assigned operator when answering", async () => {
+    jest.spyOn(Event, "findOne").mockReturnValue(query(liveEvent) as any);
+    jest.spyOn(Membership, "findOne").mockReturnValue(query({ _id: "membership" }) as any);
+    const assignment = jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
+
+    await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "answer")).resolves.toBe(true);
+    expect(assignment).toHaveBeenCalledWith({
+      eventId,
+      teamId,
+      operatorUserId: senderUserId,
+      isLive: true,
+    });
+  });
+
+  it("requires one participant to be the live assigned operator for ICE relay", async () => {
+    jest.spyOn(Event, "findOne").mockReturnValue(query(liveEvent) as any);
+    jest.spyOn(Membership, "findOne").mockReturnValue(query({ _id: "membership" }) as any);
+    const assignment = jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
+
+    await expect(canRelayAuthenticatedCameraSignal(senderUserId, targetUserId, eventId, "ice")).resolves.toBe(true);
+    expect(assignment).toHaveBeenCalledWith({
+      eventId,
+      teamId,
+      operatorUserId: { $in: [senderUserId, targetUserId] },
+      isLive: true,
+    });
+  });
+
+  it("only authorizes a public-viewer response from a live assigned operator", async () => {
+    jest.spyOn(Event, "findOne").mockReturnValue(query(liveEvent) as any);
+    jest.spyOn(Membership, "findOne").mockReturnValue(query({ _id: "membership" }) as any);
+    jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
+
+    await expect(getAuthorizedOperatorEventTeamId(senderUserId, eventId)).resolves.toBe(teamId);
+  });
+
+  it("rejects a public-viewer response after operator membership is revoked", async () => {
+    jest.spyOn(Event, "findOne").mockReturnValue(query(liveEvent) as any);
+    jest.spyOn(Membership, "findOne").mockReturnValue(query(null) as any);
+    jest.spyOn(CameraAssignment, "findOne").mockReturnValue(query({ _id: "assignment" }) as any);
+
+    await expect(getAuthorizedOperatorEventTeamId(senderUserId, eventId)).resolves.toBeNull();
   });
 });
