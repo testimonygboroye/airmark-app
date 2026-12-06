@@ -64,3 +64,26 @@
 - Dated report: docs/engineering/continuation-2026-12-05.md.
 
 - Final Airmark PR #4 code head eb7f0f639045289f0133739e696493fb91299788 added exact public socket event/team binding regression tests; Build Check #47535695229 passed backend build, Jest test-file TypeScript check, isolated security tests and frontend build.
+
+## 2026-12-06 — Daily maintenance review
+
+**Run timestamp:** 2026-12-06 15:26 Africa/Lagos  
+**Default branch:** `main` at [`417e81d2fb4967f80503e17f8211b113dca624d0`](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0)  
+**Review branch:** `fix/airmark-public-socket-event-isolation-20261204-qa`, [PR #4](https://github.com/testimonygboroye/airmark-app/pull/4), current observed head [`262ccecc8fc3edcdf536c654f207d939d2329e06`](https://github.com/testimonygboroye/airmark-app/commit/262ccecc8fc3edcdf536c654f207d939d2329e06)
+
+### Scope and inspection
+
+Inspected README, root/backend/frontend manifests, existing socket authorization implementation, open PRs/issues and Build Check workflow. No further reproducible defect beyond the existing WebRTC authorization work was established, so no additional application source change was made.
+
+### Verification
+
+- PR #4 Build Check [run 47535800524](https://github.com/testimonygboroye/airmark-app/actions/runs/47535800524): passed.
+- The workflow runs backend `npm ci --include=dev`, `npm run build`, `npx tsc -p tsconfig.jest.json --noEmit`, `npm run test:unit`; frontend `npm ci` and `npm run build` — all passed on the current review head.
+- The existing PR #4 change keeps authenticated WebRTC signalling within a live event/team and assigned operator, and binds public viewer sockets to the exact event/team. Existing authorization is not weakened.
+
+### Security and remaining work
+
+- The previous backend dependency installation reported 38 advisories (24 moderate, 11 high, 3 critical). The package-level advisory list has not yet been captured or remediated; do not run blind force upgrades.
+- PR #4 is stacked on PR #1's backend Jest configuration fix. Both remain open, unmerged and undeployed; review the base PR before integrating the dependent change.
+- No deployment, production data change or new paid dependency occurred.
+- Next: retrieve full package-level advisories, patch compatible vulnerable dependencies, and re-run backend/frontend checks.
