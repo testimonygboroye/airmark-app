@@ -87,3 +87,27 @@ Inspected README, root/backend/frontend manifests, existing socket authorization
 - PR #4 is stacked on PR #1's backend Jest configuration fix. Both remain open, unmerged and undeployed; review the base PR before integrating the dependent change.
 - No deployment, production data change or new paid dependency occurred.
 - Next: retrieve full package-level advisories, patch compatible vulnerable dependencies, and re-run backend/frontend checks.
+
+
+## 7 December 2026 — portfolio maintenance run
+
+### Repository and branch
+- Main: `417e81d2fb4967f80503e17f8211b113dca624d0` — [commit](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0).
+- Review branch: `fix/airmark-public-socket-event-isolation-20261204-qa`, prior head `a47d5777915056f196b48d9a32265178367845ad` — [PR #4](https://github.com/testimonygboroye/airmark-app/pull/4).
+- Open issues: none returned. Open PRs #1 and #4 inspected; #4 is stacked on #1.
+
+### Work and user-visible result
+- No additional source fix was justified. PR #4 contains the existing public-socket event binding and assigned-operator WebRTC signalling restrictions. PR #1 contains the backend Jest TypeScript-root correction and safe explicit integration-test target.
+- The default-branch Build Check still fails at test-file TypeScript checking; the backend build and frontend build passed before that step.
+
+### Tests and build
+- Main Build Check [run 38373437216](https://github.com/testimonygboroye/airmark-app/actions/runs/38373437216): frontend build passed; backend build passed; backend test-file TypeScript check failed.
+- PR #4 Build Check [run 47661538524](https://github.com/testimonygboroye/airmark-app/actions/runs/47661538524): passed.
+- PR #4 validation includes backend `npm ci --include=dev`, `npm run build`, `npx tsc -p tsconfig.jest.json --noEmit`, `npm run test:unit`, plus frontend `npm ci` and `npm run build`.
+
+### Security, release and next actions
+- No production data, credentials, team membership or event configuration changed.
+- PR #1 and dependent PR #4 remain open, unmerged and undeployed. Review/merge the base CI fix before integrating the WebRTC hardening.
+- Prior dependency installation reported 38 advisories (24 moderate, 11 high, 3 critical); package-level details remain outstanding and were not re-audited in this run. No force upgrade was applied.
+- Next: capture package-level advisories, patch compatible vulnerable dependencies, and preserve the event/team/operator checks in regression tests.
+- Consolidated run report: [portfolio-status-2026-12-07.md](https://github.com/testimonygboroye/tgo-devstudio-prime/blob/fix/verify-vercel-render-redirect-20261205/docs/engineering/portfolio-status-2026-12-07.md).
