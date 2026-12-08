@@ -111,3 +111,13 @@ Inspected README, root/backend/frontend manifests, existing socket authorization
 - Prior dependency installation reported 38 advisories (24 moderate, 11 high, 3 critical); package-level details remain outstanding and were not re-audited in this run. No force upgrade was applied.
 - Next: capture package-level advisories, patch compatible vulnerable dependencies, and preserve the event/team/operator checks in regression tests.
 - Consolidated run report: [portfolio-status-2026-12-07.md](https://github.com/testimonygboroye/tgo-devstudio-prime/blob/fix/verify-vercel-render-redirect-20261205/docs/engineering/portfolio-status-2026-12-07.md).
+
+
+## 8 December 2026 — portfolio maintenance run
+
+- Reviewed README, backend/frontend package scripts, recent commits, open PRs/issues, Build Check and the current WebRTC authorization implementation. Main: `417e81d2fb4967f80503e17f8211b113dca624d0`.
+- No additional source change was justified. PR #4 was inspected: authenticated signalling requires a live event, active membership for both participants and the assigned operator; public replies require a socket bound to the exact event/team.
+- PR #4 Build Check [#47840716225](https://github.com/testimonygboroye/airmark-app/actions/runs/47840716225) passed. Checks include backend `npm ci --include=dev`, `npm run build`, `npx tsc -p tsconfig.jest.json --noEmit`, `npm run test:unit`, and frontend `npm ci`/`npm run build`.
+- Historical install output reported 38 dependency advisories (24 moderate, 11 high, 3 critical); exact package details were not accessible in this run. No force upgrade was made.
+- PR #1 and dependent PR #4 remain committed, unmerged and undeployed. No production event/team data or credentials changed.
+- Detailed report: [continuation-2026-12-08.md](https://github.com/testimonygboroye/airmark-app/blob/fix/airmark-public-socket-event-isolation-20261204-qa/docs/engineering/continuation-2026-12-08.md).
