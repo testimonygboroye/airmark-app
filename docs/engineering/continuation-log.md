@@ -121,3 +121,10 @@ Inspected README, root/backend/frontend manifests, existing socket authorization
 - Historical install output reported 38 dependency advisories (24 moderate, 11 high, 3 critical); exact package details were not accessible in this run. No force upgrade was made.
 - PR #1 and dependent PR #4 remain committed, unmerged and undeployed. No production event/team data or credentials changed.
 - Detailed report: [continuation-2026-12-08.md](https://github.com/testimonygboroye/airmark-app/blob/fix/airmark-public-socket-event-isolation-20261204-qa/docs/engineering/continuation-2026-12-08.md).
+
+
+## 9 December 2026 — public camera-state privacy correction
+- Re-inspected README, backend/frontend package scripts, Vercel configuration, recent main commit, open PRs/issues, CI and Socket.IO/WebRTC authorization code. Main: [417e81d2](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0).
+- Found and fixed a public event-room leak: camera-stopped was broadcast even when the event was not live or the operator assignment was inactive. PR #4 head [82293be0](https://github.com/testimonygboroye/airmark-app/commit/82293be0a34cdd585ac802b38e21563d09a77933) now gates public delivery on event status `live` and assignment `isLive === true`, while preserving the private team-room notification.
+- Added three regression tests. Build Check [#48323749282](https://github.com/testimonygboroye/airmark-app/actions/runs/48323749282) passed backend/frontend; backend 2 suites / 23 tests passed, frontend production build passed. Existing 578 kB chunk and `punycode` deprecation warnings remain non-blocking.
+- PR #4 remains draft/open, unmerged and undeployed. No production event data or credentials changed. [Dated report](continuation-2026-12-09.md).
