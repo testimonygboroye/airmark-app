@@ -101,3 +101,10 @@ export function isPublicSocketBoundToEvent(
     data.publicTeamId === teamId &&
     data.publicEventId === eventId;
 }
+
+export function canBroadcastCameraStateToPublic(
+  event: { status?: string } | null | undefined,
+  assignment: { isLive?: boolean } | null | undefined,
+): boolean {
+  return event?.status === "live" && assignment?.isLive === true;
+}

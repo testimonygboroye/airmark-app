@@ -6,7 +6,7 @@ import { socketAuthMiddleware, AuthenticatedSocket } from "./auth.socket";
 import { Membership } from "../models/Membership.model";
 import { Event } from "../models/Event.model";
 import { CameraAssignment } from "../models/CameraAssignment.model";
-import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId, isPublicSocketBoundToEvent } from "./cameraAuthorization";
+import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId, isPublicSocketBoundToEvent, canBroadcastCameraStateToPublic } from "./cameraAuthorization";
 
 let io: SocketServer | null = null;
 
@@ -190,19 +190,24 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
       if (isPublic || !isObjectId(payload?.eventId) || !isObjectId(payload?.teamId)) return;
 
       const [event, assignment, membership] = await Promise.all([
-        Event.findOne({ _id: payload.eventId, teamId: payload.teamId }).select("_id").lean(),
+        Event.findOne({ _id: payload.eventId, teamId: payload.teamId }).select("_id status").lean(),
         CameraAssignment.findOne({
           eventId: payload.eventId,
           teamId: payload.teamId,
           operatorUserId: userId,
-        }).select("_id").lean(),
+        }).select("_id isLive").lean(),
         hasActiveTeamMembership(userId, payload.teamId),
       ]);
       if (!event || !assignment || !membership) return;
 
       const update = { eventId: payload.eventId, teamId: payload.teamId, operatorUserId: userId };
       io!.to(`team:${payload.teamId}`).emit("webrtc:camera-stopped", update);
-      io!.to(`public-event:${payload.eventId}`).emit("webrtc:camera-stopped", update);
+      // Public viewers receive camera state only while the event and this
+      // operator's assignment are both live. Team members retain the existing
+      // private-room notification for scheduled/ended event operations.
+      if (canBroadcastCameraStateToPublic(event, assignment)) {
+        io!.to(`public-event:${payload.eventId}`).emit("webrtc:camera-stopped", update);
+      }
     });
 
     socket.on("webrtc:request-cameras", async (payload: { teamId: string }) => {

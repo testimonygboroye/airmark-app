@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals"
 import { Socket } from "socket.io";
 import { Event } from "../src/models/Event.model";
 import { Membership } from "../src/models/Membership.model";
-import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId, isPublicSocketBoundToEvent } from "../src/sockets/cameraAuthorization";
+import { hasActiveTeamMembership, canRelayAuthenticatedCameraSignal, getAuthorizedOperatorEventTeamId, isPublicSocketBoundToEvent, canBroadcastCameraStateToPublic } from "../src/sockets/cameraAuthorization";
 import { CameraAssignment } from "../src/models/CameraAssignment.model";
 
 const eventId = "64a000000000000000000001";
@@ -203,5 +203,21 @@ describe("public socket event binding", () => {
       publicEventId: eventId,
       publicTeamId: teamId,
     }, eventId, teamId)).toBe(false);
+  });
+});
+
+describe("public camera state visibility", () => {
+  it("allows public camera state only for a live event and live assignment", () => {
+    expect(canBroadcastCameraStateToPublic({ status: "live" }, { isLive: true })).toBe(true);
+  });
+
+  it("hides camera state from public viewers for scheduled or ended events", () => {
+    expect(canBroadcastCameraStateToPublic({ status: "scheduled" }, { isLive: true })).toBe(false);
+    expect(canBroadcastCameraStateToPublic({ status: "ended" }, { isLive: true })).toBe(false);
+  });
+
+  it("hides camera state when the operator assignment is no longer live", () => {
+    expect(canBroadcastCameraStateToPublic({ status: "live" }, { isLive: false })).toBe(false);
+    expect(canBroadcastCameraStateToPublic({ status: "live" }, null)).toBe(false);
   });
 });
