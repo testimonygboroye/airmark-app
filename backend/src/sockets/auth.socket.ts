@@ -9,6 +9,7 @@ export interface AuthenticatedSocket extends Socket {
     userId: string;
     isPublic?: boolean;
     publicTeamId?: string;
+    publicEventId?: string;
   };
 }
 
@@ -29,9 +30,9 @@ export async function socketAuthMiddleware(socket: Socket, next: (err?: Error) =
   }
 
   if (publicShareToken) {
-    // No login required — the unguessable share token itself is the
-    // credential. This socket only ever joins the one event's team
-    // room, never a real user's personal notifications or other teams.
+    // The share token is scoped to one event. Keep that scope on the socket
+    // so the connection layer can use an event-only room, not the team's
+    // private room.
     const event = await Event.findOne({ publicShareToken });
     if (!event) {
       next(new Error("Invalid public share link"));
@@ -40,6 +41,7 @@ export async function socketAuthMiddleware(socket: Socket, next: (err?: Error) =
     socket.data.userId = `public-${crypto.randomBytes(8).toString("hex")}`;
     socket.data.isPublic = true;
     socket.data.publicTeamId = event.teamId.toString();
+    socket.data.publicEventId = event._id.toString();
     next();
     return;
   }
