@@ -7,3 +7,5 @@
 - Build Check [#48324284713](https://github.com/testimonygboroye/airmark-app/actions/runs/48324284713) passed backend build, Jest TypeScript check and 23 unit tests; frontend build passed.
 - PR #4 remains stacked on PR #1, open/draft, unmerged and undeployed. Vercel-only hosting preserved; no deployment or live data change.
 - [Full report](continuation-2026-12-10.md).
+
+- Documentation PR #5 was retargeted to PR #1's backend Jest rootDir fix after its initial main-based CI run exposed TS6059 in the test TypeScript config. A fresh check on the retargeted base is still required.
