@@ -50,6 +50,10 @@ PR #1's base Build Check [#47360887063](https://github.com/testimonygboroye/airm
 
 **Next:** reconcile the PR stack, rerun backend/frontend checks on the final combined head, then separately perform a controlled live event-room smoke test before release. Keep public-share sockets isolated from team-private rooms.
 
+## Documentation branch CI note
+
+The documentation PR was initially checked against main and exposed the existing `backend/tsconfig.jest.json` rootDir mismatch: the test TypeScript config included `backend/tests/**/*.ts` while `rootDir` remained `src`, producing TS6059. The docs PR #5 was retargeted to PR #1's `fix/backend-jest-tsconfig-rootdir-20261126` base, which contains the intended rootDir correction. The initial failure is recorded; a new check on the retargeted base is still required.
+
 ## Release state
 
 No source-code change was made in this run. This report is committed on `docs/engineering-status-2026-12-10`; its documentation PR is separate. PR #1/#4 are committed but unmerged and undeployed. No production release occurred.
