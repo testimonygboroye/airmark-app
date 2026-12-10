@@ -8,4 +8,4 @@
 - PR #4 remains stacked on PR #1, open/draft, unmerged and undeployed. Vercel-only hosting preserved; no deployment or live data change.
 - [Full report](continuation-2026-12-10.md).
 
-- Documentation PR #5 was retargeted to PR #1's backend Jest rootDir fix after its initial main-based CI run exposed TS6059 in the test TypeScript config. A fresh check on the retargeted base is still required.
+- Documentation PR #5 was retargeted to PR #1's backend Jest rootDir fix after its initial main-based CI run exposed TS6059 in the test TypeScript config. No fresh check was observed after retargeting; PR #1's own passing base check remains the available verification for this documentation-only change.
