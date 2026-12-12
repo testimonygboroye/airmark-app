@@ -1,0 +1,30 @@
+# Airmark — Continuation Log
+
+**Updated:** 2026-12-11 15:45 Africa/Lagos  
+**Baseline:** `main` @ [417e81d2fb4967f80503e17f8211b113dca624d0](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0)  
+**Review branch:** `docs/engineering-status-2026-12-11-stack`
+
+## Latest run
+
+- Reviewed README, backend/frontend scripts, commits, PRs, issues and CI.
+- PR #6 CI passed on commit [cb0d455](https://github.com/testimonygboroye/airmark-app/commit/cb0d45576f94886d224b5a0f81ce3c3602735f5f).
+- No code change in this run; dependency advisories from the previous audit remain to be triaged.
+- No open issues; no local tests/build, deployment or data changes.
+
+## Documentation branch correction
+
+
+The first docs PR #7 against legacy main was closed after its CI reran the known backend TS6059 test-root failure on a branch that did not inherit the CI correction. This replacement report is stacked on the CI-passing PR #6 branch.
+
+## Continue next
+
+Triage dependency advisories with package-level evidence, review socket/WebRTC isolation PR #4, and keep changes limited to maintenance and regression fixes.
+
+
+## 2026-12-12 — socket security and reproducible CI review
+
+- Inspected main [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0), README, root/backend/frontend manifests, Build Check workflow, auth middleware, Socket.IO authorization, event/camera models, open PRs/issues and tests.
+- No new source edit was justified. PR [#6](https://github.com/testimonygboroye/airmark-app/pull/6) corrects the backend test-file TypeScript rootDir failure and uses locked installs; Build Check [48570861153](https://github.com/testimonygboroye/airmark-app/actions/runs/48570861153) passed. PR [#4](https://github.com/testimonygboroye/airmark-app/pull/4) contains event/team/operator WebRTC authorization and public socket isolation; Build Check [48324284713](https://github.com/testimonygboroye/airmark-app/actions/runs/48324284713) passed.
+- No fresh package-level dependency audit was available; historical counts are not treated as current. No blind dependency upgrades were made.
+- No credentials, event data, membership, deployment config, merge or production deployment changed. PRs #4/#6 remain open/unmerged/undeployed; report PR #8 remains stacked on PR #6.
+- Dated report: [runs/2026-12-12.md](runs/2026-12-12.md).
