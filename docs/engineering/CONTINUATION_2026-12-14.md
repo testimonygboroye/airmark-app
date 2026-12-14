@@ -24,7 +24,7 @@
 - CI-only fix on [PR #10](https://github.com/testimonygboroye/airmark-app/pull/10): [commit cebb2cc](https://github.com/testimonygboroye/airmark-app/commit/cebb2cc2d2573ad0502bf976781bcf4a5cee1912) adds `rootDir: "."` to `backend/tsconfig.jest.json`. Production `backend/tsconfig.json` remains unchanged.
 
 ## Tests and build
-- Documentation PR #9 Build Check [49307118231](https://github.com/testimonygboroye/airmark-app/actions/runs/49307118231): frontend production build passed; backend production build passed; Jest test-file type-check failed with TS6059 because `tsconfig.jest.json` inherited `rootDir: "src"` while including `tests/**/*.ts`. PR #10 corrects that config; its CI result is pending.
+- Documentation PR #9 Build Check [49307118231](https://github.com/testimonygboroye/airmark-app/actions/runs/49307118231): frontend production build passed; backend production build passed; Jest test-file type-check failed with TS6059 because `tsconfig.jest.json` inherited `rootDir: "src"` while including `tests/**/*.ts`. PR #10 corrects that config and [Build Check 49307464144](https://github.com/testimonygboroye/airmark-app/actions/runs/49307464144) passed: frontend production build, backend production build and backend Jest test-file type-check all succeeded.
 - No local lint, typecheck, test or production build was run in this run.
 - Existing PR CI evidence was reviewed only; no new test claim is made.
 - Vercel preview availability was not re-tested in this run. Do not treat the previously reported account-level restriction as resolved.
@@ -36,7 +36,7 @@
 
 ## Status
 - Code changes this run: none.
-- Documentation: committed on `docs/engineering-status-2026-12-14`, PR #9 open, unmerged. CI fix: PR #10 open, draft, unmerged.
+- Documentation: committed on `docs/engineering-status-2026-12-14`, PR #9 open, unmerged. CI fix: [PR #10](https://github.com/testimonygboroye/airmark-app/pull/10) open, draft, unmerged; CI passed.
 - Existing PRs: open and unmerged.
 - Production: undeployed.
 - `npm install --include=dev` reported 39 dependency vulnerabilities across 652 packages: 24 moderate, 10 high and 5 critical. This is an install-time summary, not a completed package-level triage. Incomplete: run `npm audit --json`, identify direct/transitive production impact, and prepare compatible upgrades with regression tests. A new Vercel preview check is also outstanding.
