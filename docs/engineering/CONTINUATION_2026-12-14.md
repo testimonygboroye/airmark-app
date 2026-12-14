@@ -15,15 +15,16 @@
 - The existing public-share socket path uses the event's share token and binds the public socket to an event-specific public room rather than joining the private team room.
 - Camera signalling from public viewers is constrained by live event state, active operator assignment and active team membership checks in the inspected review branch.
 - The bridge namespaces use signed pairing tokens and retain event/team identifiers from the token rather than trusting a client-supplied team identifier for room selection.
-- No new reproducible defect in the inspected paths justified a speculative change this run.
+- No new reproducible defect in the inspected socket paths justified a speculative product change. A separate CI configuration defect was confirmed and fixed in [PR #10](https://github.com/testimonygboroye/airmark-app/pull/10).
 
 ## Existing review work
 - [PR #4 — public socket isolation / WebRTC security](https://github.com/testimonygboroye/airmark-app/pull/4).
 - [PR #6 — reproducible Build Check](https://github.com/testimonygboroye/airmark-app/pull/6).
 - Latest available report-branch Build Check [49120748868](https://github.com/testimonygboroye/airmark-app/actions/runs/49120748868) passed. This is not a new main-branch build.
-- No Airmark application code was changed in this run.
+- CI-only fix on [PR #10](https://github.com/testimonygboroye/airmark-app/pull/10): [commit cebb2cc](https://github.com/testimonygboroye/airmark-app/commit/cebb2cc2d2573ad0502bf976781bcf4a5cee1912) adds `rootDir: "."` to `backend/tsconfig.jest.json`. Production `backend/tsconfig.json` remains unchanged.
 
 ## Tests and build
+- Documentation PR #9 Build Check [49307118231](https://github.com/testimonygboroye/airmark-app/actions/runs/49307118231): frontend production build passed; backend production build passed; Jest test-file type-check failed with TS6059 because `tsconfig.jest.json` inherited `rootDir: "src"` while including `tests/**/*.ts`. PR #10 corrects that config; its CI result is pending.
 - No local lint, typecheck, test or production build was run in this run.
 - Existing PR CI evidence was reviewed only; no new test claim is made.
 - Vercel preview availability was not re-tested in this run. Do not treat the previously reported account-level restriction as resolved.
@@ -35,9 +36,9 @@
 
 ## Status
 - Code changes this run: none.
-- Documentation: committed on `docs/engineering-status-2026-12-14`, awaiting PR review.
+- Documentation: committed on `docs/engineering-status-2026-12-14`, PR #9 open, unmerged. CI fix: PR #10 open, draft, unmerged.
 - Existing PRs: open and unmerged.
 - Production: undeployed.
-- Incomplete: fresh dependency audit and a new Vercel preview check; the previous security findings still require package-by-package remediation review.
+- `npm install --include=dev` reported 39 dependency vulnerabilities across 652 packages: 24 moderate, 10 high and 5 critical. This is an install-time summary, not a completed package-level triage. Incomplete: run `npm audit --json`, identify direct/transitive production impact, and prepare compatible upgrades with regression tests. A new Vercel preview check is also outstanding.
 - Blocker/user action: none required for this documentation review. If Vercel remains account-blocked, an owner-level deployment setting or access decision is required; no workaround was attempted.
 - Next: continue maintenance-only security and reliability work without introducing new modules or redesigning screens.
