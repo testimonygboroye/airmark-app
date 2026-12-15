@@ -35,7 +35,7 @@ describe("public socket room isolation", () => {
   it("joins only the event-specific public room, never the private team room", async () => {
     const publicUserId = "public-viewer-test";
     const handlers = new Map<string, (payload?: unknown) => unknown>();
-    const socket = {
+    const publicSocket = {
       data: {
         userId: publicUserId,
         isPublic: true,
@@ -52,14 +52,14 @@ describe("public socket room isolation", () => {
     initializeSocketServer({} as never);
     const connection = mockServer.on.mock.calls.find(
       (call: unknown[]) => call[0] === "connection",
-    ) as unknown as [string, (socket: typeof socket) => Promise<void>];
+    ) as unknown as [string, (socket: typeof publicSocket) => Promise<void>];
 
-    await connection[1](socket);
+    await connection[1](publicSocket);
 
-    expect(socket.join).toHaveBeenCalledWith(`user:${publicUserId}`);
-    expect(socket.join).toHaveBeenCalledWith(`public-event:${eventId}`);
-    expect(socket.join).not.toHaveBeenCalledWith(`team:${teamId}`);
-    expect(socket.emit).toHaveBeenCalledWith("connection:ready", {
+    expect(publicSocket.join).toHaveBeenCalledWith(`user:${publicUserId}`);
+    expect(publicSocket.join).toHaveBeenCalledWith(`public-event:${eventId}`);
+    expect(publicSocket.join).not.toHaveBeenCalledWith(`team:${teamId}`);
+    expect(publicSocket.emit).toHaveBeenCalledWith("connection:ready", {
       teams: [],
       publicEventId: eventId,
     });
@@ -67,7 +67,7 @@ describe("public socket room isolation", () => {
 
   it("does not let a public socket emit authenticated camera-ready or camera-stopped broadcasts", async () => {
     const handlers = new Map<string, (payload?: unknown) => unknown>();
-    const socket = {
+    const publicSocket = {
       data: {
         userId: "public-viewer-test",
         isPublic: true,
@@ -84,8 +84,8 @@ describe("public socket room isolation", () => {
     initializeSocketServer({} as never);
     const connection = mockServer.on.mock.calls.find(
       (call: unknown[]) => call[0] === "connection",
-    ) as unknown as [string, (socket: typeof socket) => Promise<void>];
-    await connection[1](socket);
+    ) as unknown as [string, (socket: typeof publicSocket) => Promise<void>];
+    await connection[1](publicSocket);
 
     await handlers.get("webrtc:camera-ready")?.({ eventId, teamId });
     await handlers.get("webrtc:camera-stopped")?.({ eventId, teamId });
