@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, jest } from "@jest/globals";
+import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 const mockServer = {
   use: jest.fn(),
@@ -17,6 +17,13 @@ const eventId = "64a000000000000000000001";
 const teamId = "64a000000000000000000002";
 let initializeSocketServer: typeof import("../src/sockets/index").initializeSocketServer;
 
+beforeEach(() => {
+  mockServer.use.mockClear();
+  mockServer.on.mockClear();
+  mockServer.to.mockClear();
+  mockServer.in.mockClear();
+});
+
 beforeAll(async () => {
   process.env.MONGODB_URI ||= "mongodb://127.0.0.1:27017/airmark_ci";
   process.env.JWT_ACCESS_SECRET ||= "ci-access-secret-not-for-production";
@@ -34,7 +41,6 @@ beforeAll(async () => {
 describe("public socket room isolation", () => {
   it("joins only the event-specific public room, never the private team room", async () => {
     const publicUserId = "public-viewer-test";
-    const handlers = new Map<string, (payload?: unknown) => unknown>();
     const publicSocket = {
       data: {
         userId: publicUserId,
@@ -44,9 +50,7 @@ describe("public socket room isolation", () => {
       },
       join: jest.fn(),
       emit: jest.fn(),
-      on: jest.fn((name: string, handler: (payload?: unknown) => unknown) => {
-        handlers.set(name, handler);
-      }),
+      on: jest.fn(),
     };
 
     initializeSocketServer({} as never);
