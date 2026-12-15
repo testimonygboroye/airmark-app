@@ -48,3 +48,15 @@ PR #4 is stacked on [PR #1](https://github.com/testimonygboroye/airmark-app/pull
 ## Status
 
 No new application-code commit in this run. Public socket isolation remains fixed only in the open review PR, not on main. Documentation is committed on the existing report branch. No merge or deployment.
+
+
+## 15 December 2026 — 16:02 WAT security-test extension
+
+The public-share room-isolation correction in [PR #4](https://github.com/testimonygboroye/airmark-app/pull/4) had authorization-helper tests but lacked a direct regression test for the Socket.IO connection handler's actual room joins. Added:
+- `backend/tests/socketRooms.test.ts`: verifies a public socket joins only its user room and exact `public-event:<eventId>` room, never the private `team:<teamId>` room.
+- A second test verifies public sockets cannot trigger authenticated `webrtc:camera-ready` or `webrtc:camera-stopped` broadcasts.
+- `backend/package.json`: includes the new test in `test:unit`.
+
+Final code head [090517e](https://github.com/testimonygboroye/airmark-app/commit/090517e34869a379413d77be3dbc7efb98fb0f9e) passed [Build Check #49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774): backend production TypeScript build, Jest test-file type-check, 3 targeted suites / 25 tests, and frontend production build all passed. Two intermediate CI runs failed on mock typing/self-referential test types; those errors were corrected before the passing head and remain visible in Actions history.
+
+**Security status:** main still contains the public team-room join. PR #4 is still stacked on PR #1 and remains open/draft/unmerged/undeployed. The new tests reduce regression risk but do not make the main branch safe until the dependency chain is integrated. No deployment or production data change occurred.
