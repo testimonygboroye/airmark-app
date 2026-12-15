@@ -3,10 +3,10 @@ import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals
 const mockServer = {
   use: jest.fn(),
   on: jest.fn(),
-  to: jest.fn().mockReturnValue({ emit: jest.fn() }),
-  in: jest.fn().mockReturnValue({
-    fetchSockets: jest.fn().mockResolvedValue([]),
-  }),
+  to: jest.fn(() => ({ emit: jest.fn() })),
+  in: jest.fn(() => ({
+    fetchSockets: async () => [],
+  })),
 };
 
 jest.doMock("socket.io", () => ({
