@@ -8,3 +8,10 @@
 - Dated report: [CONTINUATION_2026-12-15.md](CONTINUATION_2026-12-15.md).
 
 - 15 Dec 2026 16:02 WAT: extended PR #4 with direct Socket.IO room isolation tests in `backend/tests/socketRooms.test.ts` and added it to `test:unit`. Final head [090517e](https://github.com/testimonygboroye/airmark-app/commit/090517e34869a379413d77be3dbc7efb98fb0f9e) passed Build Check #49573140774: backend build, test type-check, 3 suites/25 tests and frontend build. Main still joins public-share sockets to the private team room until PR #1 → PR #4 is integrated.
+
+
+## 17 December 2026 — 15:26 WAT
+- Rechecked README, backend/frontend scripts, main [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0), 7 open PRs / 0 open issues, Build Check and Socket.IO/WebRTC routing.
+- Public socket isolation [PR #4](https://github.com/testimonygboroye/airmark-app/pull/4), head [090517e](https://github.com/testimonygboroye/airmark-app/commit/090517e34869a379413d77be3dbc7efb98fb0f9e), passed backend build, Jest/TypeScript test-file check, `npm run test:unit` (3 suites / 25 tests) and frontend build in [#49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774). PR #10 Build Check [#49307464144](https://github.com/testimonygboroye/airmark-app/actions/runs/49307464144) passed.
+- Main still contains the public-share private-team-room join until PR #1 → PR #4 is integrated. No merge, deployment, data or secret changes.
+- Dated report: [CONTINUATION_2026-12-17.md](CONTINUATION_2026-12-17.md).
