@@ -73,3 +73,9 @@ No additional source edit was justified by this inspection. The reproducible mai
 - PR #1 and PR #4 remain committed/open/unmerged/undeployed. Documentation PR #9 remains open and currently reports merge conflicts against its stacked base.
 - No merge or deployment was performed.
 - Next: integrate PR #1, then PR #4; run full backend and frontend validation plus public-share cross-event isolation tests on the resulting main branch.
+
+### Exact CI commands
+
+- Backend: npm install --include=dev; npm run build; npx tsc -p tsconfig.jest.json --noEmit.
+- Frontend: npm install; npm run build.
+- The historical main failure was the backend test-file typecheck command above; PR #1 corrects the test TypeScript target.
