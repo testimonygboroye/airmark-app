@@ -24,3 +24,5 @@
 - PR #4 public socket/WebRTC isolation: [CI #49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774) passed 25/25 tests and builds; ready, stacked on PR #1.
 - Duplicate PR #6 and PR #10 closed as superseded by PR #1. Main remains exposed until PR #1 then PR #4 are integrated.
 - No merge, deployment or production data change.
+
+- 2026-12-18 16:03 WAT: inspected main 417e81d, README, backend/frontend scripts and Build Check. Main run #38373437216 had frontend/backend builds pass but backend test-file typecheck failed TS6059. PR #1 head 78134fe fixes test compilation and Build Check #50319575683 passed; PR #4 head 090517e contains event-scoped socket/WebRTC protection and Build Check #49573140774 passed. PR #4 depends on #1. No new source edit; no merge/deployment.
