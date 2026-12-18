@@ -16,10 +16,11 @@
 - Main still contains the public-share private-team-room join until PR #1 → PR #4 is integrated. No merge, deployment, data or secret changes.
 - Dated report: [CONTINUATION_2026-12-17.md](CONTINUATION_2026-12-17.md).
 
-
 ## 2026-12-18 — Multi-project maintenance run
 
 - Report: [CONTINUATION_2026-12-18.md](CONTINUATION_2026-12-18.md)
-- Main baseline: 417e81d2fb4967f80503e17f8211b113dca624d0.
-- No new source edit. Public socket isolation PR [#4](https://github.com/testimonygboroye/airmark-app/pull/4) and CI root-dir PR [#10](https://github.com/testimonygboroye/airmark-app/pull/10) remain open; cited checks passed. Main still awaits integration of the socket fix.
-- No deployment or production data change.
+- Main baseline: [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0).
+- PR #1 canonical CI/test-safety branch received npm cache settings in [commit 78134fe](https://github.com/testimonygboroye/airmark-app/commit/78134fe5652f3c76b602550a37a78266a21ea336); no new CI run yet. Previous [#47360887063](https://github.com/testimonygboroye/airmark-app/actions/runs/47360887063) passed on the pre-cache head.
+- PR #4 public socket/WebRTC isolation: [CI #49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774) passed 25/25 tests and builds; ready, stacked on PR #1.
+- Duplicate PR #6 and PR #10 closed as superseded by PR #1. Main remains exposed until PR #1 then PR #4 are integrated.
+- No merge, deployment or production data change.
