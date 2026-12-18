@@ -51,3 +51,25 @@ Main still contains the public-share private-team-room join until PR #1 and then
 - Main remains at [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0).
 
 Next: obtain a fresh CI run on PR #1's cache commit; review/integrate PR #1 first; then refresh and integrate the public socket security fix in PR #4.
+
+## Follow-on engineering run — 18 December 2026, 16:03 WAT
+
+### Inspection and status
+
+- Inspected README, backend/frontend package scripts, current auth/socket/WebRTC implementation, recent commits, open PRs and Build Check workflow.
+- Default branch main baseline: [417e81d2fb4967f80503e17f8211b113dca624d0](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0).
+- Main Build Check [#38373437216](https://github.com/testimonygboroye/airmark-app/actions/runs/38373437216): frontend build passed and backend build passed; backend test-file typecheck failed with TS6059 because files under backend/tests were included while tsconfig rootDir was backend/src.
+- [PR #1](https://github.com/testimonygboroye/airmark-app/pull/1), head [78134fe5652f3c76b602550a37a78266a21ea336](https://github.com/testimonygboroye/airmark-app/commit/78134fe5652f3c76b602550a37a78266a21ea336), corrects test compilation targeting; Build Check [#50319575683](https://github.com/testimonygboroye/airmark-app/actions/runs/50319575683) passed.
+- [PR #4](https://github.com/testimonygboroye/airmark-app/pull/4), head [090517e34869a379413d77be3dbc7efb98fb0f9e](https://github.com/testimonygboroye/airmark-app/commit/090517e34869a379413d77be3dbc7efb98fb0f9e), contains the existing event-scoped public socket/WebRTC signaling security correction; Build Check [#49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774) passed. PR #4 is stacked on PR #1 and both are mergeable.
+
+### Implementation decision
+
+No additional source edit was justified by this inspection. The reproducible main-branch test-target defect already has a focused passing correction in PR #1; the public socket/WebRTC protection remains in PR #4. Avoided speculative UI or architecture changes.
+
+### Security and release state
+
+- Public share/event room authorization and WebRTC signaling constraints were not weakened.
+- No user data, secret, dependency or production configuration was modified.
+- PR #1 and PR #4 remain committed/open/unmerged/undeployed. Documentation PR #9 remains open and currently reports merge conflicts against its stacked base.
+- No merge or deployment was performed.
+- Next: integrate PR #1, then PR #4; run full backend and frontend validation plus public-share cross-event isolation tests on the resulting main branch.
