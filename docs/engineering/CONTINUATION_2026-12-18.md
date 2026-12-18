@@ -1,51 +1,53 @@
 # Engineering continuation — 18 December 2026
 
-Run started: 15:06 WAT (Africa/Lagos).
+**Run timestamp:** 15:52 WAT (Africa/Lagos)  
+**Repository:** [testimonygboroye/airmark-app](https://github.com/testimonygboroye/airmark-app)  
+**Inspected main:** [417e81d2fb4967f80503e17f8211b113dca624d0](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0)  
+**Scope:** maintenance and security only; Vercel hosting preference preserved.
 
-## Repository inspection
+## Inspection
 
-- Repository: testimonygboroye/airmark-app
-- Main baseline: 417e81d2fb4967f80503e17f8211b113dca624d0
-- Reviewed README, backend/frontend package scripts, recent commits, open PRs, CI workflows, socket authentication, public-event room membership and WebRTC signaling handlers.
-- No open issue was returned by the repository issue search.
+Reviewed README, root/backend/frontend package scripts and lockfiles, Vercel configuration, recent commits, five open PRs, zero open issues, Build Check and Socket.IO/WebRTC public-share handling.
 
 ## Work completed
 
-No new application source edit was justified. The public socket isolation correction already exists in a focused security PR and its test/build checks pass. The current main branch still does not contain that correction, so it remains a release blocker rather than a completed production fix.
+### Canonical CI/test-safety PR
 
-Existing review work:
-- [PR #4 — public socket event isolation](https://github.com/testimonygboroye/airmark-app/pull/4), branch fix/airmark-public-socket-event-isolation-20261204-qa, head [090517e34869a379413d77be3dbc7efb98fb0f9e](https://github.com/testimonygboroye/airmark-app/commit/090517e34869a379413d77be3dbc7efb98fb0f9e). It is stacked on PR #1's Jest configuration branch.
-- [PR #10 — Jest test-root/build reliability](https://github.com/testimonygboroye/airmark-app/pull/10), branch fix/airmark-jest-tsconfig-rootdir-20261214, head [cebb2cc2d2573ad0502bf976781bcf4a5cee1912](https://github.com/testimonygboroye/airmark-app/commit/cebb2cc2d2573ad0502bf976781bcf4a5cee1912).
+[PR #1](https://github.com/testimonygboroye/airmark-app/pull/1) remains the canonical maintenance branch. It contains the Jest test TypeScript root correction, explicit safe test-target resolver, blocked legacy live API hostname, locked installs and isolated test-target unit tests.
 
-The socket review confirmed that public sockets are bound to the event-specific public room and do not receive private team-room membership. Public signaling is constrained by event status, team membership and the operator's live camera assignment.
+This run added npm caching for the backend and frontend lockfiles in .github/workflows/build-check.yml.
 
-## Verification
+- Latest cache-only commit: [78134fe5652f3c76b602550a37a78266a21ea336](https://github.com/testimonygboroye/airmark-app/commit/78134fe5652f3c76b602550a37a78266a21ea336).
+- Previous [Build Check #47360887063](https://github.com/testimonygboroye/airmark-app/actions/runs/47360887063) passed backend build, Jest test-file typecheck, isolated test-target safety tests and frontend build on the pre-cache head.
+- No new workflow run was returned after the cache-only commit; latest cache configuration still requires CI verification before merge.
 
-- Socket security CI [#49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774) — passed, 25/25 targeted tests and build checks.
-- Test-root/build CI [#49307464144](https://github.com/testimonygboroye/airmark-app/actions/runs/49307464144) — passed.
-- Workflow commands include npm ci --include=dev, npm run build, npx tsc -p tsconfig.jest.json --noEmit, npm run test:unit; frontend npm ci and npm run build.
-- No new local test run was performed in this cycle.
+### Public socket security
 
-## Security and privacy review
+[PR #4](https://github.com/testimonygboroye/airmark-app/pull/4), head [090517e34869a379413d77be3dbc7efb98fb0f9e](https://github.com/testimonygboroye/airmark-app/commit/090517e34869a379413d77be3dbc7efb98fb0f9e), is now ready for review and remains stacked on PR #1.
 
-- Public/private socket room separation was reviewed.
-- Public WebRTC offers, answers and ICE candidates require current event/team/operator authorization.
-- No permissions were weakened, no secrets exposed, and no production data or deployment action occurred.
+[Build Check #49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774) passed backend build, test-file typecheck, three Jest suites / 25 tests, frontend production build and locked dependency installs. The fix isolates public sockets to their event and prevents public viewers from joining private team rooms or relaying arbitrary WebRTC signals.
 
-## Incomplete items and blockers
+### Duplicate CI PRs consolidated
 
-- PR #4 remains unmerged. Until it is integrated, main does not receive the public socket isolation correction.
-- PR #4 is stacked on PR #1; preserve dependency order and recheck the base before release.
-- No additional source defect was confirmed strongly enough to justify a separate patch in this run.
+- PR #6 was closed as superseded by PR #1; its locked install/cache/broad PR-check improvements are represented on PR #1.
+- PR #10 was closed as superseded by PR #1; the Jest rootDir correction already exists in the canonical PR.
 
-## Release state
+No source change from either closed PR was merged separately.
 
-- New source changes: none.
-- Existing security fix: committed on review branch, unmerged.
-- Deployment: not attempted; undeployed.
+## Tests and build
 
-## Next actions
+No local shell commands were run. GitHub Actions evidence:
+- [#47360887063](https://github.com/testimonygboroye/airmark-app/actions/runs/47360887063) — prior PR #1 head passed.
+- [#49573140774](https://github.com/testimonygboroye/airmark-app/actions/runs/49573140774) — PR #4 passed 25/25 tests and builds.
+- Latest PR #1 cache-only commit has no new run yet.
 
-1. Reconcile the Airmark CI base PR and then review PR #4.
-2. Run socket isolation tests after integration on main.
-3. Continue WebRTC disconnect and revoked-share regression testing.
+## Security and release state
+
+Main still contains the public-share private-team-room join until PR #1 and then PR #4 are integrated. No auth, event membership, tenant isolation, production data, secrets or deployment settings were weakened. No merge or deployment occurred.
+
+- PR #1: committed, open, ready, unmerged, undeployed; latest cache-only CI pending.
+- PR #4: committed, open, ready, mergeable, unmerged, undeployed; stacked on PR #1.
+- PR #6 and PR #10: closed unmerged as superseded.
+- Main remains at [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0).
+
+Next: obtain a fresh CI run on PR #1's cache commit; review/integrate PR #1 first; then refresh and integrate the public socket security fix in PR #4.
