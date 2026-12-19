@@ -87,3 +87,29 @@ The helper removes only the revoked user's sockets from the affected team room; 
 - Await and inspect CI on final head [6129084](https://github.com/testimonygboroye/airmark-app/commit/61290843d7b1e472600e344489c525f4444f87dc).
 - Run an isolated two-party WebRTC browser smoke test before release.
 - Review the prerequisite backend test-configuration PR before integrating PR #4.
+
+## Follow-up account-wide revocation — 19 December 2026, 15:32 WAT
+
+### Additional finding
+The first team-room fix covered the current membership record, but account deletion could leave a socket in a stale team room from an older membership that had already been deleted. The admin deletion path therefore needs to close the user's entire authenticated socket set, not only rooms found in the current Membership query.
+
+### Implementation
+- [56fe11c](https://github.com/testimonygboroye/airmark-app/commit/56fe11cf0878a9cdac6df1994b2993a6e4d1c78f) and [3c6d963](https://github.com/testimonygboroye/airmark-app/commit/3c6d9631403b5df6004ec160d4fbfc70c671d283): added `disconnectUserSockets` and changed admin account deletion to force-disconnect every socket in the user's room, regardless of current membership rows.
+- [684ee3e](https://github.com/testimonygboroye/airmark-app/commit/684ee3e28ae57a815e6ed1a40ee92ae48916f257), [6756173](https://github.com/testimonygboroye/airmark-app/commit/6756173f384266fcbfddd951b02bbf694e8a183c) and [7d2de0b](https://github.com/testimonygboroye/airmark-app/commit/7d2de0b24ef0df86770655c37ef5ae7f854ffe1b): add and correct the account-wide disconnect regression test and its Socket.IO mock.
+- Team-only removal still preserves the user's personal notification room and unrelated team rooms; full account deletion closes all authenticated sockets.
+
+### Verification
+- Final [Build Check #50505288179](https://github.com/testimonygboroye/airmark-app/actions/runs/50505288179): passed on head [7d2de0b](https://github.com/testimonygboroye/airmark-app/commit/7d2de0b24ef0df86770655c37ef5ae7f854ffe1b).
+- Backend build and test TypeScript check passed; **3 suites / 28 tests passed**.
+- Frontend production build passed.
+- A preceding test run failed because the test mock omitted Socket.IO's `disconnectSockets` method; the mock was corrected and final CI is green.
+
+### Safety and release
+- No auth/tenant guard was weakened; no production records, secrets or memberships were changed.
+- PR [#4](https://github.com/testimonygboroye/airmark-app/pull/4) remains open, mergeable, unmerged and undeployed; it still depends on PR #1.
+- No deployment or staging event was triggered.
+
+### Next actions
+- Keep PR #1 and PR #4 in dependency order.
+- Add a real authenticated multi-device socket integration test before release.
+- Continue the existing event/tenant boundary audit; do not change production data.
