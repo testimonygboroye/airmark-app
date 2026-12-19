@@ -4,8 +4,8 @@ import { Team } from "../models/Team.model";
 import { Membership } from "../models/Membership.model";
 import { Role } from "../models/Role.model";
 import { Event } from "../models/Event.model";
-import { LeaveRequest } from "../models/LeaveRequest.model";
 import { seedDefaultRolesForTeam } from "../services/role.service";
+import { deleteTeamData } from "../services/teamDeletion.service";
 import { createLeaveRequest } from "./leaveRequest.controller";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/ApiError";
@@ -165,19 +165,10 @@ export const deleteTeam = asyncHandler(async (req: Request, res: Response) => {
   const { confirmationText } = req.body;
   const team = await Team.findById(teamId);
   if (!team) throw ApiError.notFound("Team not found");
-  if (confirmationText !== `DELETE ${team.name}`) throw ApiError.badRequest(`You must type exactly "DELETE ${team.name}" to confirm`);
+  if (confirmationText !== `DELETE ${team.name}`) {
+    throw ApiError.badRequest(`You must type exactly "DELETE ${team.name}" to confirm`);
+  }
 
-  const otherMembers = await Membership.countDocuments({ teamId, status: "active", userId: { $ne: req.user!.id } });
-  if (otherMembers > 0) throw ApiError.badRequest("Remove all other members from this team before deleting it");
-
-  const { CameraAssignment } = await import("../models/CameraAssignment.model");
-  await Promise.all([
-    CameraAssignment.deleteMany({ teamId }),
-    Event.deleteMany({ teamId }),
-    Role.deleteMany({ teamId }),
-    Membership.deleteMany({ teamId }),
-    LeaveRequest.deleteMany({ teamId }),
-    Team.findByIdAndDelete(teamId),
-  ]);
+  await deleteTeamData(teamId, req.user!.id);
   res.json({ success: true, message: "Team deleted permanently" });
 });
