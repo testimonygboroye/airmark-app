@@ -5,7 +5,7 @@ const mockServer = {
   use: jest.fn(),
   on: jest.fn(),
   to: jest.fn(() => ({ emit: jest.fn() })),
-  in: jest.fn(() => ({
+  in: jest.fn((_room: string) => ({
     fetchSockets: async () => [],
     socketsLeave: mockSocketsLeave,
   })),
