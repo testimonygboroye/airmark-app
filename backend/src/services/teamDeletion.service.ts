@@ -5,6 +5,7 @@ import { LeaveRequest } from "../models/LeaveRequest.model";
 import { Membership } from "../models/Membership.model";
 import { Role } from "../models/Role.model";
 import { Team } from "../models/Team.model";
+import { TeamInvite } from "../models/TeamInvite.model";
 import { ApiError } from "../utils/ApiError";
 
 /**
@@ -36,6 +37,7 @@ export async function deleteTeamData(teamId: string, requesterId: string): Promi
       await CameraAssignment.deleteMany({ teamId }, { session });
       await Event.deleteMany({ teamId }, { session });
       await Role.deleteMany({ teamId }, { session });
+      await TeamInvite.deleteMany({ teamId }, { session });
       await Membership.deleteMany({ teamId }, { session });
       await LeaveRequest.deleteMany({ teamId }, { session });
 
