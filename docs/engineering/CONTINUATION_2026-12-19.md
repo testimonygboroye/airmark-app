@@ -44,3 +44,8 @@ Existing TEAM_MANAGE permission and typed confirmation were preserved. No auth/t
 ## Next actions
 
 Review dependency advisories individually, preserve the PR #1 → PR #4 chain, and revalidate PR #11 after the shared test configuration lands. Do not merge or deploy in daily runs.
+
+## Exact CI commands
+
+- Backend: npm ci --include=dev; npm run build; npx tsc -p tsconfig.jest.json --noEmit; npm run test:unit
+- Frontend: npm ci; npm run build
