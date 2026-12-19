@@ -251,6 +251,24 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
   return io;
 }
 
+/**
+ * Remove every connected device for a user from a team's private room after
+ * their membership is revoked. Keeping the user room intact preserves
+ * unrelated personal notifications and other team connections.
+ */
+export function revokeUserTeamRoomAccess(userId: string, teamId: string): void {
+  if (!io || !userId || !teamId) return;
+  io.in(`user:${userId}`).socketsLeave(`team:${teamId}`);
+}
+
+/**
+ * Clear all connected sockets from a team room when the team is deleted.
+ */
+export function revokeTeamRoomAccess(teamId: string): void {
+  if (!io || !teamId) return;
+  io.in(`team:${teamId}`).socketsLeave(`team:${teamId}`);
+}
+
 export function emitToTeam(teamId: string, event: string, payload: unknown): void {
   if (!io) {
     console.warn("[socket] emitToTeam called before initialization");
