@@ -26,3 +26,5 @@
 - No merge, deployment or production data change.
 
 - 2026-12-18 16:03 WAT: inspected main 417e81d, README, backend/frontend scripts and Build Check. Main run #38373437216 had frontend/backend builds pass but backend test-file typecheck failed TS6059. PR #1 head 78134fe fixes test compilation and Build Check #50319575683 passed; PR #4 head 090517e contains event-scoped socket/WebRTC protection and Build Check #49573140774 passed. PR #4 depends on #1. No new source edit; no merge/deployment.
+
+- 2026-12-19 16:42 WAT: implemented [PR #11](https://github.com/testimonygboroye/airmark-app/pull/11), head [3c68b87](https://github.com/testimonygboroye/airmark-app/commit/3c68b873f23e5857a769ce05dcaa89da0611779e), making owner-confirmed team deletion transactional and including TeamInvite cleanup. Build Check #50507107559 passed backend build, test-file typecheck, isolated safety tests and frontend build. PR #4 socket isolation CI #50505416761 also passed. PR #11 is stacked on PR #1's Jest rootDir correction. Dependency installation reported 40 advisories (25 moderate, 10 high, 5 critical); no blind upgrades were made. No merge/deployment.
