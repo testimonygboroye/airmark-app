@@ -5,6 +5,7 @@ import { LeaveRequest } from "../src/models/LeaveRequest.model";
 import { Membership } from "../src/models/Membership.model";
 import { Role } from "../src/models/Role.model";
 import { Team } from "../src/models/Team.model";
+import { TeamInvite } from "../src/models/TeamInvite.model";
 import { deleteTeamData } from "../src/services/teamDeletion.service";
 
 const teamId = "64a000000000000000000001";
@@ -36,6 +37,7 @@ describe("deleteTeamData", () => {
     const cameraDelete = jest.spyOn(CameraAssignment, "deleteMany").mockResolvedValue({ deletedCount: 2 } as never);
     const eventDelete = jest.spyOn(Event, "deleteMany").mockResolvedValue({ deletedCount: 1 } as never);
     const roleDelete = jest.spyOn(Role, "deleteMany").mockResolvedValue({ deletedCount: 3 } as never);
+    const inviteDelete = jest.spyOn(TeamInvite, "deleteMany").mockResolvedValue({ deletedCount: 2 } as never);
     const membershipDelete = jest.spyOn(Membership, "deleteMany").mockResolvedValue({ deletedCount: 1 } as never);
     const leaveDelete = jest.spyOn(LeaveRequest, "deleteMany").mockResolvedValue({ deletedCount: 0 } as never);
     const teamDelete = jest.spyOn(Team, "deleteOne").mockResolvedValue({ deletedCount: 1 } as never);
@@ -48,10 +50,11 @@ describe("deleteTeamData", () => {
     expect(cameraDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(eventDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(roleDelete).toHaveBeenCalledWith({ teamId }, { session });
+    expect(inviteDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(membershipDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(leaveDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(teamDelete).toHaveBeenCalledWith({ _id: teamId }, { session });
-    const operationOrder = [cameraDelete, eventDelete, roleDelete, membershipDelete, leaveDelete, teamDelete]
+    const operationOrder = [cameraDelete, eventDelete, roleDelete, inviteDelete, membershipDelete, leaveDelete, teamDelete]
       .map((operation) => operation.mock.invocationCallOrder[0]);
     expect(operationOrder).toEqual([...operationOrder].sort((left, right) => left - right));
     expect(session.endSession).toHaveBeenCalledTimes(1);
