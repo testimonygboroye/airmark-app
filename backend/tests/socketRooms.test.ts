@@ -1,11 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
+const mockSocketsLeave = jest.fn();
 const mockServer = {
   use: jest.fn(),
   on: jest.fn(),
   to: jest.fn(() => ({ emit: jest.fn() })),
   in: jest.fn(() => ({
     fetchSockets: async () => [],
+    socketsLeave: mockSocketsLeave,
   })),
 };
 
@@ -16,12 +18,15 @@ jest.doMock("socket.io", () => ({
 const eventId = "64a000000000000000000001";
 const teamId = "64a000000000000000000002";
 let initializeSocketServer: typeof import("../src/sockets/index").initializeSocketServer;
+let revokeUserTeamRoomAccess: typeof import("../src/sockets/index").revokeUserTeamRoomAccess;
+let revokeTeamRoomAccess: typeof import("../src/sockets/index").revokeTeamRoomAccess;
 
 beforeEach(() => {
   mockServer.use.mockClear();
   mockServer.on.mockClear();
   mockServer.to.mockClear();
   mockServer.in.mockClear();
+  mockSocketsLeave.mockClear();
 });
 
 beforeAll(async () => {
@@ -35,7 +40,11 @@ beforeAll(async () => {
   process.env.VAPID_PUBLIC_KEY ||= "ci-vapid-public-not-for-production";
   process.env.VAPID_PRIVATE_KEY ||= "ci-vapid-private-not-for-production";
 
-  ({ initializeSocketServer } = await import("../src/sockets/index"));
+  ({
+    initializeSocketServer,
+    revokeUserTeamRoomAccess,
+    revokeTeamRoomAccess,
+  } = await import("../src/sockets/index"));
 });
 
 describe("public socket room isolation", () => {
@@ -95,5 +104,26 @@ describe("public socket room isolation", () => {
     await handlers.get("webrtc:camera-stopped")?.({ eventId, teamId });
 
     expect(mockServer.to).not.toHaveBeenCalled();
+  });
+
+  it("removes every connected device for a revoked member from only that team's private room", () => {
+    initializeSocketServer({} as never);
+    mockServer.in.mockClear();
+
+    const userId = "64a000000000000000000010";
+    revokeUserTeamRoomAccess(userId, teamId);
+
+    expect(mockServer.in).toHaveBeenCalledWith(`user:${userId}`);
+    expect(mockSocketsLeave).toHaveBeenCalledWith(`team:${teamId}`);
+  });
+
+  it("clears all connected sockets from a deleted team's private room", () => {
+    initializeSocketServer({} as never);
+    mockServer.in.mockClear();
+
+    revokeTeamRoomAccess(teamId);
+
+    expect(mockServer.in).toHaveBeenCalledWith(`team:${teamId}`);
+    expect(mockSocketsLeave).toHaveBeenCalledWith(`team:${teamId}`);
   });
 });
