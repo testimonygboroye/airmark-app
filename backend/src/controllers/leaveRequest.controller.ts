@@ -6,13 +6,8 @@ import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/ApiError";
 import { createNotification } from "../services/notification.service";
 import { WILDCARD_PERMISSION } from "../utils/permissions";
+import { revokeUserTeamRoomAccess } from "../sockets";
 
-/**
- * Called from teamController.leaveTeam when a live event exists for the
- * team — rather than blocking the request outright, it becomes a
- * director-approved request, so a member can still eventually leave
- * mid-event without silently vanishing from an active broadcast.
- */
 export async function createLeaveRequest(teamId: string, userId: string): Promise<void> {
   const existing = await LeaveRequest.findOne({ teamId, userId, status: "pending" });
   if (existing) throw ApiError.conflict("You already have a pending leave request for this team");
@@ -60,6 +55,7 @@ export const approveLeaveRequest = asyncHandler(async (req: Request, res: Respon
   if (!leaveRequest) throw ApiError.notFound("Leave request not found");
 
   await Membership.deleteOne({ teamId, userId: leaveRequest.userId });
+  revokeUserTeamRoomAccess(leaveRequest.userId.toString(), teamId);
   leaveRequest.status = "approved";
   leaveRequest.resolvedBy = new Types.ObjectId(req.user!.id);
   leaveRequest.resolvedAt = new Date();
