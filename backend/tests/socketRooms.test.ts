@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 const mockSocketsLeave = jest.fn();
+const mockDisconnectSockets = jest.fn();
 const mockServer = {
   use: jest.fn(),
   on: jest.fn(),
@@ -8,6 +9,7 @@ const mockServer = {
   in: jest.fn((_room: string) => ({
     fetchSockets: async () => [],
     socketsLeave: mockSocketsLeave,
+    disconnectSockets: mockDisconnectSockets,
   })),
 };
 
@@ -28,6 +30,7 @@ beforeEach(() => {
   mockServer.to.mockClear();
   mockServer.in.mockClear();
   mockSocketsLeave.mockClear();
+  mockDisconnectSockets.mockClear();
 });
 
 beforeAll(async () => {
@@ -137,6 +140,6 @@ describe("public socket room isolation", () => {
     disconnectUserSockets(userId);
 
     expect(mockServer.in).toHaveBeenCalledWith(`user:${userId}`);
-    expect(mockSocketsLeave).toHaveBeenCalledWith(true);
+    expect(mockDisconnectSockets).toHaveBeenCalledWith(true);
   });
 });
