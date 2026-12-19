@@ -252,6 +252,15 @@ export function initializeSocketServer(httpServer: HttpServer): SocketServer {
 }
 
 /**
+ * Disconnect every authenticated transport for an account being deleted.
+ * This also clears any stale team-room membership left by an older session.
+ */
+export function disconnectUserSockets(userId: string): void {
+  if (!io || !userId) return;
+  io.in(`user:${userId}`).disconnectSockets(true);
+}
+
+/**
  * Remove every connected device for a user from a team's private room after
  * their membership is revoked. Keeping the user room intact preserves
  * unrelated personal notifications and other team connections.
