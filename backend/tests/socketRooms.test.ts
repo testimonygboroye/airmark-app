@@ -128,7 +128,6 @@ describe("public socket room isolation", () => {
     expect(mockServer.in).toHaveBeenCalledWith(`team:${teamId}`);
     expect(mockSocketsLeave).toHaveBeenCalledWith(`team:${teamId}`);
   });
-});
 
   it("disconnects all of a deleted user's connected devices", () => {
     initializeSocketServer({} as never);
@@ -140,5 +139,4 @@ describe("public socket room isolation", () => {
     expect(mockServer.in).toHaveBeenCalledWith(`user:${userId}`);
     expect(mockSocketsLeave).toHaveBeenCalledWith(true);
   });
-
 });
