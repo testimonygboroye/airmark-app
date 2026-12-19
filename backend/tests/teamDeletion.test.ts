@@ -59,13 +59,14 @@ describe("deleteTeamData", () => {
     jest.spyOn(mongoose, "startSession").mockResolvedValue(session as never);
     mockTeamAndMembershipQueries(1);
     const cameraDelete = jest.spyOn(CameraAssignment, "deleteMany");
+    const teamDelete = jest.spyOn(Team, "deleteOne");
 
     await expect(deleteTeamData(teamId, requesterId)).rejects.toThrow(
       "Remove all other members from this team before deleting it",
     );
 
     expect(cameraDelete).not.toHaveBeenCalled();
-    expect(Team.deleteOne).not.toHaveBeenCalled();
+    expect(teamDelete).not.toHaveBeenCalled();
     expect(session.endSession).toHaveBeenCalledTimes(1);
   });
 
