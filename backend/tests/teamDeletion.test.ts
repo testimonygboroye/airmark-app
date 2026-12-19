@@ -51,6 +51,9 @@ describe("deleteTeamData", () => {
     expect(membershipDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(leaveDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(teamDelete).toHaveBeenCalledWith({ _id: teamId }, { session });
+    const operationOrder = [cameraDelete, eventDelete, roleDelete, membershipDelete, leaveDelete, teamDelete]
+      .map((operation) => operation.mock.invocationCallOrder[0]);
+    expect(operationOrder).toEqual([...operationOrder].sort((left, right) => left - right));
     expect(session.endSession).toHaveBeenCalledTimes(1);
   });
 
