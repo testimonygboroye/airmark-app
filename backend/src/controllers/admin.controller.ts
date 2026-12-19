@@ -4,6 +4,7 @@ import { User } from "../models/User.model";
 import { Membership } from "../models/Membership.model";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/ApiError";
+import { revokeUserTeamRoomAccess } from "../sockets";
 
 export const getAllTeams = asyncHandler(async (_req: Request, res: Response) => {
   const teams = await Team.find().sort({ createdAt: -1 }).populate("createdBy", "firstName lastName email");
@@ -36,11 +37,18 @@ export const deleteUser = asyncHandler(async (req: Request, res: Response) => {
   if (userId === req.user!.id) {
     throw ApiError.badRequest("Use Profile > Delete my account to delete your own account");
   }
+
+  const memberships = await Membership.find({ userId }).select("teamId").lean();
   const { RefreshToken } = await import("../models/RefreshToken.model");
   await Promise.all([
     Membership.deleteMany({ userId }),
     RefreshToken.deleteMany({ userId }),
     User.findByIdAndDelete(userId),
   ]);
+
+  for (const membership of memberships) {
+    revokeUserTeamRoomAccess(userId, membership.teamId.toString());
+  }
+
   res.json({ success: true, message: "User deleted" });
 });
