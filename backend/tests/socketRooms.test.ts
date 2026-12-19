@@ -19,6 +19,7 @@ const eventId = "64a000000000000000000001";
 const teamId = "64a000000000000000000002";
 let initializeSocketServer: typeof import("../src/sockets/index").initializeSocketServer;
 let revokeUserTeamRoomAccess: typeof import("../src/sockets/index").revokeUserTeamRoomAccess;
+let disconnectUserSockets: typeof import("../src/sockets/index").disconnectUserSockets;
 let revokeTeamRoomAccess: typeof import("../src/sockets/index").revokeTeamRoomAccess;
 
 beforeEach(() => {
@@ -44,6 +45,7 @@ beforeAll(async () => {
     initializeSocketServer,
     revokeUserTeamRoomAccess,
     revokeTeamRoomAccess,
+    disconnectUserSockets,
   } = await import("../src/sockets/index"));
 });
 
@@ -126,4 +128,17 @@ describe("public socket room isolation", () => {
     expect(mockServer.in).toHaveBeenCalledWith(`team:${teamId}`);
     expect(mockSocketsLeave).toHaveBeenCalledWith(`team:${teamId}`);
   });
+});
+
+  it("disconnects all of a deleted user's connected devices", () => {
+    initializeSocketServer({} as never);
+    mockServer.in.mockClear();
+
+    const userId = "64a000000000000000000011";
+    disconnectUserSockets(userId);
+
+    expect(mockServer.in).toHaveBeenCalledWith(`user:${userId}`);
+    expect(mockSocketsLeave).toHaveBeenCalledWith(true);
+  });
+
 });
