@@ -46,7 +46,7 @@ The earlier #50506685796 failure was caused by the PR targeting main before the 
 
 - PR #11: committed, open, mergeable, unmerged, undeployed.
 - PR #11 depends on PR #1's backend Jest rootDir correction.
-- PR #4 public socket/WebRTC security work remains open and stacked on PR #1; its latest Build Check [#50505416761](https://github.com/testimonygboroye/airmark-app/actions/runs/50505416761) passed. PR #11 remains stacked on PR #1 as well.
+- PR #4 branch `fix/airmark-public-socket-event-isolation-20261204-qa`, head [6582c34a](https://github.com/testimonygboroye/airmark-app/commit/6582c34aed3bb85ede46b966df52ae862711c430), remains open and stacked on PR #1; its latest Build Check [#50505416761](https://github.com/testimonygboroye/airmark-app/actions/runs/50505416761) passed. PR #11 branch `fix/airmark-team-delete-atomicity-20261219`, head [3c68b873](https://github.com/testimonygboroye/airmark-app/commit/3c68b873f23e5857a769ce05dcaa89da0611779e), is also stacked on PR #1.
 - No uncommitted changes created in this run; no deployment initiated.
 
 ## Incomplete items and known issues
