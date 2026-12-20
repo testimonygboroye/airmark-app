@@ -46,7 +46,7 @@ The earlier #50506685796 failure was caused by the PR targeting main before the 
 
 - PR #11: committed, open, mergeable, unmerged, undeployed.
 - PR #11 depends on PR #1's backend Jest rootDir correction.
-- PR #4 public socket/WebRTC security work remains open and depends on the existing CI/security integration chain.
+- PR #4 public socket/WebRTC security work remains open and stacked on PR #1; its latest Build Check [#50505416761](https://github.com/testimonygboroye/airmark-app/actions/runs/50505416761) passed. PR #11 remains stacked on PR #1 as well.
 - No uncommitted changes created in this run; no deployment initiated.
 
 ## Incomplete items and known issues
