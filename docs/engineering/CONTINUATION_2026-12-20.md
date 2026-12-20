@@ -42,6 +42,10 @@ The earlier #50506685796 failure was caused by the PR targeting main before the 
 - Tests did not connect to or mutate a production database.
 - No credentials, migrations, production data or deployment settings were changed.
 
+## Deployment status (read-only)
+
+Render's last observed Airmark frontend live deploy is [dep-dav663jm8hqs739fckn0](https://dashboard.render.com/static/srv-da2oi6lg1s2s73d4ukhg/deploys/dep-dav663jm8hqs739fckn0) at commit [6ab49b4f](https://github.com/testimonygboroye/airmark-app/commit/6ab49b4f2bde9010851aaa5bd84240d64cff3f23) on 2026-10-01; the backend last observed live deploy is [dep-db6v734s728c739c40kg](https://dashboard.render.com/web/srv-da2oc5s9v7es73cn3ns0/deploys/dep-db6v734s728c739c40kg) at main baseline [417e81d2](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0) on 2026-10-13. The connected Vercel team lists only Prime, so Airmark Vercel preview state remains unverified. No deploy was initiated by this run; PR #4/#11 remain unmerged and undeployed.
+
 ## Status
 
 - PR #11: committed, open, mergeable, unmerged, undeployed.
