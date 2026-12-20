@@ -8,3 +8,5 @@
 - No additional source edit was justified. Prior dependency audit reported 40 advisories (25 moderate, 10 high, 5 critical); this run did not re-audit or apply blind upgrades.
 - No production database, credentials, migrations or deployments touched.
 - [Full 20 December continuation report](CONTINUATION_2026-12-20.md).
+
+- 2026-12-20 follow-up: PR #4 public socket/WebRTC security Build Check #50505416761 passed; PR #4 and PR #11 both remain stacked on PR #1 and unmerged.
