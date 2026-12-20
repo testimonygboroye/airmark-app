@@ -10,3 +10,5 @@
 - [Full 20 December continuation report](CONTINUATION_2026-12-20.md).
 
 - 2026-12-20 follow-up: PR #4 public socket/WebRTC security Build Check #50505416761 passed; PR #4 and PR #11 both remain stacked on PR #1 and unmerged.
+
+- 2026-12-20 deployment visibility: connected Vercel team lists only `tgo-devstudio-prime`; no Airmark project is linked in the accessible team, so any automatic Airmark preview cannot be verified here. No deployment action was invoked.
