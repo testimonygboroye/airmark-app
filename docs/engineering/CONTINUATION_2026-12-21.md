@@ -1,7 +1,7 @@
 # Airmark — Engineering Continuation — 21 December 2026
 
 **Main:** [417e81d2fb4967f80503e17f8211b113dca624d0](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0)  
-**PR #11:** branch `fix/airmark-team-delete-atomicity-20261219`, current head [233f59dcf7242563f04e4bd1993420dc79d262df](https://github.com/testimonygboroye/airmark-app/commit/233f59dcf7242563f04e4bd1993420dc79d262df), based on PR #1 branch `fix/backend-jest-tsconfig-rootdir-20261126` at [78134fe5652f3c76b602550a37a78266a21ea336](https://github.com/testimonygboroye/airmark-app/commit/78134fe5652f3c76b602550a37a78266a21ea336).  
+**PR #11:** branch `fix/airmark-team-delete-atomicity-20261219`, current head [0aea4f3cad7e3e61a05ee01f1983f47a30d18673](https://github.com/testimonygboroye/airmark-app/commit/0aea4f3cad7e3e61a05ee01f1983f47a30d18673), based on PR #1 branch `fix/backend-jest-tsconfig-rootdir-20261126` at [78134fe5652f3c76b602550a37a78266a21ea336](https://github.com/testimonygboroye/airmark-app/commit/78134fe5652f3c76b602550a37a78266a21ea336).  
 **PR #4:** branch `fix/airmark-public-socket-event-isolation-20261204-qa`, head [6582c34aed3bb85ede46b966df52ae862711c430](https://github.com/testimonygboroye/airmark-app/commit/6582c34aed3bb85ede46b966df52ae862711c430).  
 **Documentation PR #9:** branch `docs/engineering-status-2026-12-14`, head [889cd98cc7dad4f7aacd4462b9869e6c737b501e](https://github.com/testimonygboroye/airmark-app/commit/889cd98cc7dad4f7aacd4462b9869e6c737b501e).
 
