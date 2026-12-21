@@ -21,21 +21,18 @@ export const createInvite = asyncHandler(async (req: Request, res: Response): Pr
   const invitedBy = new Types.ObjectId(req.user!.id);
   const { raw, hash } = generateSecureToken();
 
-  let teamName = "";
-  let roleName = "";
-  let inviterName = "A team director";
-  let existingUser: { _id: Types.ObjectId; firstName: string } | null = null;
-  let inviteId: Types.ObjectId | undefined;
+  type CreateInviteTransactionResult = {
+    teamName: string;
+    roleName: string;
+    inviterName: string;
+    existingUser: { _id: Types.ObjectId; firstName: string } | null;
+    inviteId: Types.ObjectId;
+  };
 
   const session = await mongoose.startSession();
+  let transactionResult: CreateInviteTransactionResult | undefined;
   try {
-    await session.withTransaction(async () => {
-      teamName = "";
-      roleName = "";
-      inviterName = "A team director";
-      existingUser = null;
-      inviteId = undefined;
-
+    transactionResult = await session.withTransaction(async (): Promise<CreateInviteTransactionResult> => {
       const locked = await touchTeamLifecycle(teamId, session);
       if (!locked) throw ApiError.notFound("Team not found");
 
@@ -70,20 +67,22 @@ export const createInvite = asyncHandler(async (req: Request, res: Response): Pr
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       }], { session });
 
-      teamName = team.name;
-      roleName = role.name;
-      inviterName = inviter ? `${inviter.firstName} ${inviter.lastName}` : "A team director";
-      existingUser = verifiedUser
-        ? { _id: verifiedUser._id as Types.ObjectId, firstName: verifiedUser.firstName }
-        : null;
-      inviteId = invite._id as Types.ObjectId;
+      return {
+        teamName: team.name,
+        roleName: role.name,
+        inviterName: inviter ? `${inviter.firstName} ${inviter.lastName}` : "A team director",
+        existingUser: verifiedUser
+          ? { _id: verifiedUser._id as Types.ObjectId, firstName: verifiedUser.firstName }
+          : null,
+        inviteId: invite._id as Types.ObjectId,
+      };
     });
   } finally {
     await session.endSession();
   }
 
-  if (!inviteId) throw new Error("Invite creation did not complete");
-
+  if (!transactionResult) throw new Error("Invite creation did not complete");
+  const { teamName, roleName, inviterName, existingUser, inviteId } = transactionResult;
   if (existingUser) {
     await createNotification({
       userId: existingUser._id,
