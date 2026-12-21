@@ -41,3 +41,13 @@ Two comments were added to [PR #11](https://github.com/testimonygboroye/airmark-
 - [cbca0f60](https://github.com/testimonygboroye/airmark-app/commit/cbca0f6037465c4b421790adb74e4424dd81721f) temporarily changed `backend/package.json` to include `tests/teamDeletion.test.ts` in the isolated test target.
 - [233f59dc](https://github.com/testimonygboroye/airmark-app/commit/233f59dcf7242563f04e4bd1993420dc79d262df) restored `backend/package.json` to its pre-run content to avoid conflicting with the stacked PR #1 base. The final file content matches the original blob; no net application change remains from this trial.
 - No fresh workflow run was returned for the revert-only head. The prior passing run #50507107559 remains representative of the unchanged application files but does not execute the team-deletion test.
+
+## Follow-up CI test-runner implementation
+
+The earlier broad `jest --runInBand tests` trial failed because it also selected the integration suites `auth.test.ts`, `permissions.test.ts` and `health.test.ts`, which require an explicit disposable `TEST_BASE_URL`. Those failures were not production-data tests. The runner was narrowed safely:
+
+- [fc296cc0](https://github.com/testimonygboroye/airmark-app/commit/fc296cc08b93232c93c3dcd44ea88a7aeeae7bda) added `backend/scripts/run-safe-unit-tests.cjs`, which selects only existing isolated test files: `testTarget`, `socketAuth`, `socketRooms`, and `teamDeletion`.
+- [da8d401f](https://github.com/testimonygboroye/airmark-app/commit/da8d401f28ff8f999616a38936af8d33ce7c303a) changed the PR #1 base package script to invoke that runner.
+- [cd7f29ae](https://github.com/testimonygboroye/airmark-app/commit/cd7f29aefc9f37ec1c519b582e8936f6ce757724) aligned the PR #4 package script; [0aea4f3c](https://github.com/testimonygboroye/airmark-app/commit/0aea4f3cad7e3e61a05ee01f1983f47a30d18673) aligned PR #11.
+- Local syntax validation of the runner source passed with `node --check`. New GitHub Actions results for these final heads were not returned yet; do not claim the expanded suites passed until those runs complete.
+- PR #1, #4 and #11 currently report mergeable. PR #11's concurrent invite/deletion race remains a separate blocking issue.
