@@ -35,11 +35,11 @@ The transaction and lifecycle authorization rules were not weakened.
 - Dependency advisories remain an explicit security follow-up.
 
 ## Status
-- [PR #12](https://github.com/testimonygboroye/airmark-app/pull/12): committed, CI passing, open, unmerged, undeployed; base is PR #11's branch.
+- [PR #12](https://github.com/testimonygboroye/airmark-app/pull/12): committed, CI passing, open and unmerged; base is PR #11's branch. No manual deployment was invoked. The connected Vercel team does not list Airmark, so automatic preview status cannot be verified from the available account.
 - [PR #11](https://github.com/testimonygboroye/airmark-app/pull/11): parent transaction branch updated with the Jest rootDir correction; open, unmerged, undeployed.
 - [PR #1](https://github.com/testimonygboroye/airmark-app/pull/1): Jest configuration foundation; open, unmerged.
 - Report: committed on the report branch.
-- Deployment: none.
-- Blocker: 5 critical dependency advisories are present in the npm audit summary; package-level triage is required before release.
+- Deployment: no manual deployment was initiated. Airmark preview state is unverified because the project is not visible in the connected Vercel team.
+- Blockers: 5 critical dependency advisories are present in the npm audit summary; package-level triage is required before release. The Vercel project/team must be connected or its preview integration independently verified before any PR is treated as having no deployment side effects.
 - User action: none immediately; review the dependency audit findings before any release approval.
 - Next: identify production versus development dependency advisories, apply only compatible targeted fixes, rerun the full suite and review the stacked PR integration order.
