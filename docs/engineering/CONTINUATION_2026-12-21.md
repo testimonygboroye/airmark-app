@@ -1,6 +1,6 @@
 # Airmark — engineering continuation (2026-12-21)
 
-**Run window:** 2026-12-21, 15:35–15:50 WAT  
+**Run window:** 2026-12-21; run started 15:35 WAT, finalized after read-only deployment audit  
 **Repository:** testimonygboroye/airmark-app  
 **Main baseline:** [417e81d2fb4967f80503e17f8211b113dca624d0](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0)  
 **Report branch:** docs/engineering-status-2026-12-21-run11  
@@ -51,3 +51,9 @@ The transaction and lifecycle authorization rules were not weakened.
 - Frontend live commit [6ab49b4](https://github.com/testimonygboroye/airmark-app/commit/6ab49b4f2bde9010851aaa5bd84240d64cff3f23) differs from main only by backend/Dockerfile/root Vercel configuration files; the frontend directory has no changes in that compare. No frontend-only release gap was identified.
 - The connected Vercel team lists only the Prime project, not Airmark. Any separate Vercel deployment or preview state remains unverified; no Vercel deployment action was available or invoked.
 - The review PR's Render preview is disabled by service configuration. No manual deployment was initiated.
+
+
+### Exact deployment evidence
+- Render frontend https://airmark-frontend.onrender.com — commit 6ab49b4, deployed 2026-10-01 13:41:34 UTC. The frontend subtree is unchanged against main.
+- Render backend https://airmark-backend.onrender.com — commit 417e81d, deployed 2026-10-13 09:02:04 UTC (matches main).
+- Render PR previews are disabled. No live HTTP smoke test was run in this read-only audit.
