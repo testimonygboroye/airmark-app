@@ -51,3 +51,13 @@ The earlier broad `jest --runInBand tests` trial failed because it also selected
 - [cd7f29ae](https://github.com/testimonygboroye/airmark-app/commit/cd7f29aefc9f37ec1c519b582e8936f6ce757724) aligned the PR #4 package script; [0aea4f3c](https://github.com/testimonygboroye/airmark-app/commit/0aea4f3cad7e3e61a05ee01f1983f47a30d18673) aligned PR #11.
 - Local syntax validation of the runner source passed with `node --check`. New GitHub Actions results for these final heads were not returned yet; do not claim the expanded suites passed until those runs complete.
 - PR #1, #4 and #11 currently report mergeable. PR #11's concurrent invite/deletion race remains a separate blocking issue.
+
+## Final CI result for the safe test runner
+
+The final runner commits are now verified:
+
+- PR #1 base branch head [da8d401f](https://github.com/testimonygboroye/airmark-app/commit/da8d401f28ff8f999616a38936af8d33ce7c303a): [CI #50821372591](https://github.com/testimonygboroye/airmark-app/actions/runs/50821372591) passed; 1 suite / 6 tests.
+- PR #4 head [cd7f29ae](https://github.com/testimonygboroye/airmark-app/commit/cd7f29aefc9f37ec1c519b582e8936f6ce757724): [CI #50821375126](https://github.com/testimonygboroye/airmark-app/actions/runs/50821375126) passed; 3 suites / 28 tests.
+- PR #11 head [0aea4f3c](https://github.com/testimonygboroye/airmark-app/commit/0aea4f3cad7e3e61a05ee01f1983f47a30d18673): [CI #50821382019](https://github.com/testimonygboroye/airmark-app/actions/runs/50821382019) passed; 2 suites / 10 tests, including `tests/teamDeletion.test.ts`.
+
+The earlier test-execution gap is resolved. The concurrent invite acceptance/email-verification race remains unresolved and blocks PR #11 from being considered safe to merge.
