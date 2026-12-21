@@ -5,7 +5,7 @@ export interface ITeam extends Document {
   name: string;
   slug: string;
   createdBy: Types.ObjectId;
-  membershipRevision: number;
+  membershipRevision?: number;
   createdAt: Date;
   updatedAt: Date;
 }
