@@ -138,16 +138,19 @@ export const listMyInvites = asyncHandler(async (req: Request, res: Response) =>
 
 export const acceptMyInvite = asyncHandler(async (req: Request, res: Response) => {
   const inviteId = req.params.inviteId as string;
-  const user = await User.findById(req.user!.id);
-  if (!user) throw ApiError.notFound("User not found");
-
   let acceptedInviteId: Types.ObjectId | undefined;
+  let acceptedUserId: Types.ObjectId | undefined;
   let isOwnershipTransfer = false;
   const session = await mongoose.startSession();
   try {
     await session.withTransaction(async () => {
       acceptedInviteId = undefined;
+      acceptedUserId = undefined;
       isOwnershipTransfer = false;
+
+      const user = await User.findById(req.user!.id).session(session);
+      if (!user) throw ApiError.notFound("User not found");
+      acceptedUserId = user._id as Types.ObjectId;
 
       const invite = await TeamInvite.findOne({
         _id: inviteId,
@@ -200,8 +203,8 @@ export const acceptMyInvite = asyncHandler(async (req: Request, res: Response) =
     await session.endSession();
   }
 
-  if (acceptedInviteId) {
-    await Notification.updateMany({ userId: user._id, relatedInviteId: acceptedInviteId }, { read: true });
+  if (acceptedInviteId && acceptedUserId) {
+    await Notification.updateMany({ userId: acceptedUserId, relatedInviteId: acceptedInviteId }, { read: true });
   }
 
   res.json({
