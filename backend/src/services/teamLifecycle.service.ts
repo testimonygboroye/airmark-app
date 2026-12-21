@@ -14,7 +14,7 @@ export async function touchTeamLifecycle(
   const result = await Team.updateOne(
     { _id: teamId },
     { $inc: { membershipRevision: 1 } },
-    { session },
+    { session, timestamps: false },
   );
   return result.matchedCount === 1;
 }
