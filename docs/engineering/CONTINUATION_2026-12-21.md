@@ -43,3 +43,11 @@ The transaction and lifecycle authorization rules were not weakened.
 - Blockers: 5 critical dependency advisories are present in the npm audit summary; package-level triage is required before release. The Vercel project/team must be connected or its preview integration independently verified before any PR is treated as having no deployment side effects.
 - User action: none immediately; review the dependency audit findings before any release approval.
 - Next: identify production versus development dependency advisories, apply only compatible targeted fixes, rerun the full suite and review the stacked PR integration order.
+
+
+## Deployment-state audit (read-only)
+- Render frontend and backend services are configured for main with automatic commit deployment and PR previews disabled.
+- Backend live commit [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0) matches main.
+- Frontend live commit [6ab49b4](https://github.com/testimonygboroye/airmark-app/commit/6ab49b4f2bde9010851aaa5bd84240d64cff3f23) differs from main only by backend/Dockerfile/root Vercel configuration files; the frontend directory has no changes in that compare. No frontend-only release gap was identified.
+- The connected Vercel team lists only the Prime project, not Airmark. Any separate Vercel deployment or preview state remains unverified; no Vercel deployment action was available or invoked.
+- The review PR's Render preview is disabled by service configuration. No manual deployment was initiated.
