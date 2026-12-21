@@ -22,7 +22,7 @@ const teamSchema = new Schema<ITeam>(
       index: true,
     },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    membershipRevision: { type: Number, default: 0, min: 0 },
+    membershipRevision: { type: Number, default: 0, min: 0, select: false },
   },
   { timestamps: true }
 );
