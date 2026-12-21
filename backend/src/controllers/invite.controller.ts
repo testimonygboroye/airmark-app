@@ -82,6 +82,8 @@ export const createInvite = asyncHandler(async (req: Request, res: Response): Pr
     await session.endSession();
   }
 
+  if (!inviteId) throw new Error("Invite creation did not complete");
+
   if (existingUser) {
     await createNotification({
       userId: existingUser._id,
