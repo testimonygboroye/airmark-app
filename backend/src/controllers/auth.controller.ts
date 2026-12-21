@@ -79,6 +79,7 @@ export const verifyEmail = asyncHandler(async (req: Request, res: Response) => {
       if (user.pendingInviteId) {
         const invite = await TeamInvite.findOne({
           _id: user.pendingInviteId,
+          email: user.email,
           status: "pending",
           expiresAt: { $gt: new Date() },
         }).session(session);
@@ -104,7 +105,7 @@ export const verifyEmail = asyncHandler(async (req: Request, res: Response) => {
             }
 
             const accepted = await TeamInvite.findOneAndUpdate(
-              { _id: invite._id, status: "pending", expiresAt: { $gt: new Date() } },
+              { _id: invite._id, email: user.email, status: "pending", expiresAt: { $gt: new Date() } },
               { $set: { status: "accepted" } },
               { new: true, session },
             );
