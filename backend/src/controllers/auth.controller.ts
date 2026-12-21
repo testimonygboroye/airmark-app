@@ -1,11 +1,13 @@
 import { Request, Response } from "express";
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
 import QRCode from "qrcode";
 import crypto from "crypto";
 import { User } from "../models/User.model";
 import { RefreshToken } from "../models/RefreshToken.model";
 import { TeamInvite } from "../models/TeamInvite.model";
 import { Membership } from "../models/Membership.model";
+import { Team } from "../models/Team.model";
+import { touchTeamLifecycle } from "../services/teamLifecycle.service";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/ApiError";
 import { issueTokenPair, clearRefreshCookie, REFRESH_COOKIE_NAME } from "../services/token.service";
@@ -58,30 +60,70 @@ export const resendVerification = asyncHandler(async (req: Request, res: Respons
 export const verifyEmail = asyncHandler(async (req: Request, res: Response) => {
   const { token } = req.body;
   const tokenHash = hashRefreshToken(token);
-  const user = await User.findOne({ emailVerificationTokenHash: tokenHash, emailVerificationExpires: { $gt: new Date() } })
-    .select("+emailVerificationTokenHash +emailVerificationExpires +pendingInviteId");
-  if (!user) throw ApiError.badRequest("Verification link is invalid or has expired");
-
-  user.isEmailVerified = true;
-  user.emailVerificationTokenHash = undefined;
-  user.emailVerificationExpires = undefined;
-
   let joinedTeamName: string | undefined;
-  if (user.pendingInviteId) {
-    const invite = await TeamInvite.findOne({ _id: user.pendingInviteId, status: "pending" }).populate("teamId");
-    if (invite && invite.expiresAt > new Date()) {
-      const alreadyMember = await Membership.findOne({ userId: user._id, teamId: invite.teamId });
-      if (!alreadyMember) {
-        await Membership.create({ userId: user._id, teamId: invite.teamId, roleId: invite.roleId, status: "active", createdBy: invite.invitedBy });
-        joinedTeamName = (invite.teamId as any).name;
+
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      joinedTeamName = undefined;
+      const user = await User.findOne({
+        emailVerificationTokenHash: tokenHash,
+        emailVerificationExpires: { $gt: new Date() },
+      }).select("+emailVerificationTokenHash +emailVerificationExpires +pendingInviteId").session(session);
+      if (!user) throw ApiError.badRequest("Verification link is invalid or has expired");
+
+      user.isEmailVerified = true;
+      user.emailVerificationTokenHash = undefined;
+      user.emailVerificationExpires = undefined;
+
+      if (user.pendingInviteId) {
+        const invite = await TeamInvite.findOne({
+          _id: user.pendingInviteId,
+          status: "pending",
+          expiresAt: { $gt: new Date() },
+        }).session(session);
+
+        if (invite) {
+          const locked = await touchTeamLifecycle(invite.teamId, session);
+          if (locked) {
+            const team = await Team.findById(invite.teamId).session(session);
+            const alreadyMember = await Membership.findOne({
+              userId: user._id,
+              teamId: invite.teamId,
+            }).session(session);
+
+            if (team && !alreadyMember) {
+              await Membership.create([{
+                userId: user._id,
+                teamId: invite.teamId,
+                roleId: invite.roleId,
+                status: "active",
+                createdBy: invite.invitedBy,
+              }], { session });
+              joinedTeamName = team.name;
+            }
+
+            const accepted = await TeamInvite.findOneAndUpdate(
+              { _id: invite._id, status: "pending", expiresAt: { $gt: new Date() } },
+              { $set: { status: "accepted" } },
+              { new: true, session },
+            );
+            if (!accepted) throw ApiError.conflict("Invite was already responded to");
+          }
+        }
+        user.pendingInviteId = undefined;
       }
-      invite.status = "accepted";
-      await invite.save();
-    }
-    user.pendingInviteId = undefined;
+
+      await user.save({ session });
+    });
+  } finally {
+    await session.endSession();
   }
-  await user.save();
-  res.json({ success: true, message: joinedTeamName ? `Email verified. You've joined ${joinedTeamName}.` : "Email verified successfully" });
+
+  res.json({
+    success: true,
+    message: joinedTeamName ? `Email verified. You've joined ${joinedTeamName}.` : "Email verified successfully",
+  });
 });
 
 export const login = asyncHandler(async (req: Request, res: Response): Promise<void> => {
