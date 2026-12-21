@@ -47,7 +47,7 @@ describe("deleteTeamData", () => {
 
     expect(session.withTransaction).toHaveBeenCalledTimes(1);
     expect(teamQuery.session).toHaveBeenCalledWith(session);
-    expect(teamLock).toHaveBeenCalledWith({ _id: teamId }, { $inc: { membershipRevision: 1 } }, { session });
+    expect(teamLock).toHaveBeenCalledWith({ _id: teamId }, { $inc: { membershipRevision: 1 } }, { session, timestamps: false });
     expect(membershipQuery.session).toHaveBeenCalledWith(session);
     expect(cameraDelete).toHaveBeenCalledWith({ teamId }, { session });
     expect(eventDelete).toHaveBeenCalledWith({ teamId }, { session });
