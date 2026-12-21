@@ -1,4 +1,5 @@
-import { ClientSession, Types } from "mongoose";
+import { Types } from "mongoose";
+import type { ClientSession } from "mongoose";
 import { Team } from "../models/Team.model";
 
 /**
