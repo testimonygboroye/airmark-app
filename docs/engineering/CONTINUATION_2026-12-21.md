@@ -35,3 +35,9 @@ Two comments were added to [PR #11](https://github.com/testimonygboroye/airmark-
 2. Ensure `teamDeletion.test.ts` executes in a safe CI test target.
 3. Rebase/refresh the stacked PR chain and rerun full CI on the final head.
 4. Review dependency advisories individually; do not blindly upgrade.
+
+## Exact source-branch changes made during this run
+
+- [cbca0f60](https://github.com/testimonygboroye/airmark-app/commit/cbca0f6037465c4b421790adb74e4424dd81721f) temporarily changed `backend/package.json` to include `tests/teamDeletion.test.ts` in the isolated test target.
+- [233f59dc](https://github.com/testimonygboroye/airmark-app/commit/233f59dcf7242563f04e4bd1993420dc79d262df) restored `backend/package.json` to its pre-run content to avoid conflicting with the stacked PR #1 base. The final file content matches the original blob; no net application change remains from this trial.
+- No fresh workflow run was returned for the revert-only head. The prior passing run #50507107559 remains representative of the unchanged application files but does not execute the team-deletion test.
