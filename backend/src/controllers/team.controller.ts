@@ -6,6 +6,7 @@ import { Role } from "../models/Role.model";
 import { Event } from "../models/Event.model";
 import { seedDefaultRolesForTeam } from "../services/role.service";
 import { deleteTeamData } from "../services/teamDeletion.service";
+import { touchTeamLifecycle } from "../services/teamLifecycle.service";
 import { createLeaveRequest } from "./leaveRequest.controller";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/ApiError";
@@ -117,47 +118,98 @@ export const transferOwnershipByEmail = asyncHandler(async (req: Request, res: R
   const teamId = req.params.teamId as string;
   const { email } = req.body;
 
-  const ownerRole = await Role.findOne({ teamId, name: "Team Owner", isSystemRole: true });
-  const directorRole = await Role.findOne({ teamId, name: "Director", isSystemRole: true });
-  if (!ownerRole || !directorRole) throw ApiError.notFound("Default roles not found for this team");
-
-  const currentOwnerMembership = await Membership.findOne({ teamId, roleId: ownerRole._id, status: "active" });
-  if (!currentOwnerMembership || currentOwnerMembership.userId.toString() !== req.user!.id) {
-    throw ApiError.forbidden("Only the current Team Owner can transfer ownership");
-  }
-
   const { User } = await import("../models/User.model");
-  const targetUser = await User.findOne({ email, isEmailVerified: true });
-
-  if (targetUser) {
-    let targetMembership = await Membership.findOne({ userId: targetUser._id, teamId });
-    if (targetMembership) {
-      targetMembership.roleId = ownerRole._id as Types.ObjectId;
-    } else {
-      targetMembership = new Membership({ userId: targetUser._id, teamId, roleId: ownerRole._id, status: "active", createdBy: req.user!.id });
-    }
-    currentOwnerMembership.roleId = directorRole._id as Types.ObjectId;
-    await Promise.all([targetMembership.save(), currentOwnerMembership.save()]);
-    res.json({ success: true, message: `Ownership transferred to ${targetUser.firstName}. You are now a Director.` });
-    return;
-  }
-
   const { TeamInvite } = await import("../models/TeamInvite.model");
   const { generateSecureToken } = await import("../utils/jwt.util");
   const { sendTeamInviteEmail } = await import("../services/email.service");
   const { env } = await import("../config/env");
-  const team = await Team.findById(teamId);
-
   const { raw, hash } = generateSecureToken();
-  await TeamInvite.create({
-    teamId, email, roleId: ownerRole._id, invitedBy: req.user!.id, tokenHash: hash,
-    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-    isOwnershipTransfer: true, previousOwnerMembershipId: currentOwnerMembership._id,
-  });
 
+  let targetFirstName: string | undefined;
+  let teamName = "";
+  let inviteCreated = false;
+  const session = await mongoose.startSession();
+
+  try {
+    await session.withTransaction(async () => {
+      targetFirstName = undefined;
+      teamName = "";
+      inviteCreated = false;
+
+      const locked = await touchTeamLifecycle(teamId, session);
+      if (!locked) throw ApiError.notFound("Team not found");
+
+      const ownerRole = await Role.findOne({ teamId, name: "Team Owner", isSystemRole: true }).session(session);
+      const directorRole = await Role.findOne({ teamId, name: "Director", isSystemRole: true }).session(session);
+      if (!ownerRole || !directorRole) throw ApiError.notFound("Default roles not found for this team");
+
+      const currentOwnerMembership = await Membership.findOne({
+        teamId,
+        roleId: ownerRole._id,
+        status: "active",
+      }).session(session);
+      if (!currentOwnerMembership || currentOwnerMembership.userId.toString() !== req.user!.id) {
+        throw ApiError.forbidden("Only the current Team Owner can transfer ownership");
+      }
+
+      const targetUser = await User.findOne({ email, isEmailVerified: true }).session(session);
+      if (targetUser) {
+        if (targetUser._id.toString() === req.user!.id) {
+          throw ApiError.badRequest("You already own this team");
+        }
+
+        const targetMembership = await Membership.findOne({ userId: targetUser._id, teamId }).session(session);
+        if (targetMembership) {
+          targetMembership.roleId = ownerRole._id as Types.ObjectId;
+          await targetMembership.save({ session });
+        } else {
+          await Membership.create([{
+            userId: targetUser._id,
+            teamId,
+            roleId: ownerRole._id,
+            status: "active",
+            createdBy: req.user!.id,
+          }], { session });
+        }
+
+        currentOwnerMembership.roleId = directorRole._id as Types.ObjectId;
+        await currentOwnerMembership.save({ session });
+        targetFirstName = targetUser.firstName;
+        return;
+      }
+
+      const team = await Team.findById(teamId).session(session);
+      if (!team) throw ApiError.notFound("Team not found");
+      await TeamInvite.create([{
+        teamId,
+        email,
+        roleId: ownerRole._id,
+        invitedBy: req.user!.id,
+        tokenHash: hash,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        isOwnershipTransfer: true,
+        previousOwnerMembershipId: currentOwnerMembership._id,
+      }], { session });
+
+      teamName = team.name;
+      inviteCreated = true;
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  if (targetFirstName) {
+    res.json({ success: true, message: `Ownership transferred to ${targetFirstName}. You are now a Director.` });
+    return;
+  }
+
+  if (!inviteCreated) throw ApiError.conflict("Ownership transfer could not be completed");
   const inviteUrl = `${env.CLIENT_URL}/register?inviteToken=${raw}&email=${encodeURIComponent(email)}`;
-  await sendTeamInviteEmail(email, team?.name ?? "your team", "Team Owner", `${req.user!.email}`, inviteUrl);
-  res.json({ success: true, message: `${email} isn't an Airmark user yet — an invite was sent. Ownership transfers automatically once they accept.` });
+  await sendTeamInviteEmail(email, teamName, "Team Owner", `${req.user!.email}`, inviteUrl);
+  res.json({
+    success: true,
+    message: `${email} isn't an Airmark user yet — an invite was sent. Ownership transfers automatically once they accept.`,
+  });
 });
 
 export const deleteTeam = asyncHandler(async (req: Request, res: Response) => {
