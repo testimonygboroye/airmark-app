@@ -5,6 +5,7 @@ export interface ITeam extends Document {
   name: string;
   slug: string;
   createdBy: Types.ObjectId;
+  membershipRevision: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,6 +22,7 @@ const teamSchema = new Schema<ITeam>(
       index: true,
     },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    membershipRevision: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );
