@@ -46,7 +46,7 @@ describe("deleteTeamData", () => {
     jest.spyOn(mongoose, "startSession").mockResolvedValue(session as never);
     const { teamQuery, membershipQuery, teamLock } = mockTeamAndMembershipQueries();
 
-    const cleanupOperations = [
+    const cleanupOperations: jest.SpyInstance[] = [
       jest.spyOn(ChecklistCompletion, "deleteMany"),
       jest.spyOn(ChecklistTemplate, "deleteMany"),
       jest.spyOn(DirectStreamConfig, "deleteMany"),
