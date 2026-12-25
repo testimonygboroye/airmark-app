@@ -32,9 +32,10 @@ function makeSession() {
 function mockTeamAndMembershipQueries(otherMembers = 0) {
   const teamQuery = { session: jest.fn().mockResolvedValue({ _id: teamId }) };
   const membershipQuery = { session: jest.fn().mockResolvedValue(otherMembers) };
+  const teamLock = jest.spyOn(Team, "updateOne").mockResolvedValue({ matchedCount: 1 } as never);
   jest.spyOn(Team, "findById").mockReturnValue(teamQuery as never);
   jest.spyOn(Membership, "countDocuments").mockReturnValue(membershipQuery as never);
-  return { teamQuery, membershipQuery };
+  return { teamQuery, membershipQuery, teamLock };
 }
 
 describe("deleteTeamData", () => {
@@ -43,7 +44,7 @@ describe("deleteTeamData", () => {
   it("deletes all team-owned records sequentially in one transaction", async () => {
     const session = makeSession();
     jest.spyOn(mongoose, "startSession").mockResolvedValue(session as never);
-    const { teamQuery, membershipQuery } = mockTeamAndMembershipQueries();
+    const { teamQuery, membershipQuery, teamLock } = mockTeamAndMembershipQueries();
 
     const cleanupOperations = [
       jest.spyOn(ChecklistCompletion, "deleteMany"),
@@ -71,6 +72,12 @@ describe("deleteTeamData", () => {
 
     expect(session.withTransaction).toHaveBeenCalledTimes(1);
     expect(teamQuery.session).toHaveBeenCalledWith(session);
+    expect(teamLock).toHaveBeenCalledWith(
+      { _id: teamId },
+      { $inc: { membershipRevision: 1 } },
+      { session, timestamps: false },
+    );
+    expect(teamLock.mock.invocationCallOrder[0]).toBeLessThan(membershipQuery.session.mock.invocationCallOrder[0]);
     expect(membershipQuery.session).toHaveBeenCalledWith(session);
     for (const operation of cleanupOperations) {
       expect(operation).toHaveBeenCalledWith({ teamId }, { session });
@@ -108,6 +115,21 @@ describe("deleteTeamData", () => {
     await expect(deleteTeamData(teamId, requesterId)).rejects.toThrow("checklist cleanup failed");
 
     expect(teamDelete).not.toHaveBeenCalled();
+    expect(session.endSession).toHaveBeenCalledTimes(1);
+  });
+
+
+  it("fails closed when the team lifecycle guard cannot match the team", async () => {
+    const session = makeSession();
+    jest.spyOn(mongoose, "startSession").mockResolvedValue(session as never);
+    const teamQuery = { session: jest.fn().mockResolvedValue({ _id: teamId }) };
+    jest.spyOn(Team, "findById").mockReturnValue(teamQuery as never);
+    jest.spyOn(Team, "updateOne").mockResolvedValue({ matchedCount: 0 } as never);
+    const memberCount = jest.spyOn(Membership, "countDocuments");
+
+    await expect(deleteTeamData(teamId, requesterId)).rejects.toThrow("Team not found");
+
+    expect(memberCount).not.toHaveBeenCalled();
     expect(session.endSession).toHaveBeenCalledTimes(1);
   });
 
