@@ -8,6 +8,7 @@ const safeTestFiles = [
   "tests/socketAuth.test.ts",
   "tests/socketRooms.test.ts",
   "tests/teamDeletion.test.ts",
+  "tests/teamLifecycle.test.ts",
 ].filter((relativePath) => fs.existsSync(path.join(backendRoot, relativePath)));
 
 if (safeTestFiles.length === 0) {
