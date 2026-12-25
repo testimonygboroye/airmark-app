@@ -1,9 +1,20 @@
 import mongoose from "mongoose";
 import { CameraAssignment } from "../src/models/CameraAssignment.model";
+import { ChecklistCompletion } from "../src/models/ChecklistCompletion.model";
+import { ChecklistTemplate } from "../src/models/ChecklistTemplate.model";
+import { DirectStreamConfig } from "../src/models/DirectStreamConfig.model";
+import { EquipmentStatus } from "../src/models/EquipmentStatus.model";
 import { Event } from "../src/models/Event.model";
+import { HighlightMarker } from "../src/models/HighlightMarker.model";
 import { LeaveRequest } from "../src/models/LeaveRequest.model";
 import { Membership } from "../src/models/Membership.model";
+import { Notification } from "../src/models/Notification.model";
+import { ObsConnection } from "../src/models/ObsConnection.model";
 import { Role } from "../src/models/Role.model";
+import { RunOfShowSegment } from "../src/models/RunOfShowSegment.model";
+import { ScheduleAssignment } from "../src/models/ScheduleAssignment.model";
+import { Signal } from "../src/models/Signal.model";
+import { TalkbackMessage } from "../src/models/TalkbackMessage.model";
 import { Team } from "../src/models/Team.model";
 import { TeamInvite } from "../src/models/TeamInvite.model";
 import { deleteTeamData } from "../src/services/teamDeletion.service";
@@ -34,12 +45,26 @@ describe("deleteTeamData", () => {
     jest.spyOn(mongoose, "startSession").mockResolvedValue(session as never);
     const { teamQuery, membershipQuery } = mockTeamAndMembershipQueries();
 
-    const cameraDelete = jest.spyOn(CameraAssignment, "deleteMany").mockResolvedValue({ deletedCount: 2 } as never);
-    const eventDelete = jest.spyOn(Event, "deleteMany").mockResolvedValue({ deletedCount: 1 } as never);
-    const roleDelete = jest.spyOn(Role, "deleteMany").mockResolvedValue({ deletedCount: 3 } as never);
-    const inviteDelete = jest.spyOn(TeamInvite, "deleteMany").mockResolvedValue({ deletedCount: 2 } as never);
-    const membershipDelete = jest.spyOn(Membership, "deleteMany").mockResolvedValue({ deletedCount: 1 } as never);
-    const leaveDelete = jest.spyOn(LeaveRequest, "deleteMany").mockResolvedValue({ deletedCount: 0 } as never);
+    const cleanupOperations = [
+      jest.spyOn(ChecklistCompletion, "deleteMany"),
+      jest.spyOn(ChecklistTemplate, "deleteMany"),
+      jest.spyOn(DirectStreamConfig, "deleteMany"),
+      jest.spyOn(EquipmentStatus, "deleteMany"),
+      jest.spyOn(HighlightMarker, "deleteMany"),
+      jest.spyOn(Notification, "deleteMany"),
+      jest.spyOn(ObsConnection, "deleteMany"),
+      jest.spyOn(RunOfShowSegment, "deleteMany"),
+      jest.spyOn(ScheduleAssignment, "deleteMany"),
+      jest.spyOn(Signal, "deleteMany"),
+      jest.spyOn(TalkbackMessage, "deleteMany"),
+      jest.spyOn(CameraAssignment, "deleteMany"),
+      jest.spyOn(Event, "deleteMany"),
+      jest.spyOn(Role, "deleteMany"),
+      jest.spyOn(TeamInvite, "deleteMany"),
+      jest.spyOn(Membership, "deleteMany"),
+      jest.spyOn(LeaveRequest, "deleteMany"),
+    ];
+    cleanupOperations.forEach((operation) => operation.mockResolvedValue({ deletedCount: 1 } as never));
     const teamDelete = jest.spyOn(Team, "deleteOne").mockResolvedValue({ deletedCount: 1 } as never);
 
     await expect(deleteTeamData(teamId, requesterId)).resolves.toBeUndefined();
@@ -47,14 +72,11 @@ describe("deleteTeamData", () => {
     expect(session.withTransaction).toHaveBeenCalledTimes(1);
     expect(teamQuery.session).toHaveBeenCalledWith(session);
     expect(membershipQuery.session).toHaveBeenCalledWith(session);
-    expect(cameraDelete).toHaveBeenCalledWith({ teamId }, { session });
-    expect(eventDelete).toHaveBeenCalledWith({ teamId }, { session });
-    expect(roleDelete).toHaveBeenCalledWith({ teamId }, { session });
-    expect(inviteDelete).toHaveBeenCalledWith({ teamId }, { session });
-    expect(membershipDelete).toHaveBeenCalledWith({ teamId }, { session });
-    expect(leaveDelete).toHaveBeenCalledWith({ teamId }, { session });
+    for (const operation of cleanupOperations) {
+      expect(operation).toHaveBeenCalledWith({ teamId }, { session });
+    }
     expect(teamDelete).toHaveBeenCalledWith({ _id: teamId }, { session });
-    const operationOrder = [cameraDelete, eventDelete, roleDelete, inviteDelete, membershipDelete, leaveDelete, teamDelete]
+    const operationOrder = [...cleanupOperations, teamDelete]
       .map((operation) => operation.mock.invocationCallOrder[0]);
     expect(operationOrder).toEqual([...operationOrder].sort((left, right) => left - right));
     expect(session.endSession).toHaveBeenCalledTimes(1);
@@ -80,11 +102,10 @@ describe("deleteTeamData", () => {
     const session = makeSession();
     jest.spyOn(mongoose, "startSession").mockResolvedValue(session as never);
     mockTeamAndMembershipQueries();
-    jest.spyOn(CameraAssignment, "deleteMany").mockResolvedValue({ deletedCount: 0 } as never);
-    jest.spyOn(Event, "deleteMany").mockRejectedValue(new Error("event cleanup failed"));
+    jest.spyOn(ChecklistCompletion, "deleteMany").mockRejectedValue(new Error("checklist cleanup failed"));
     const teamDelete = jest.spyOn(Team, "deleteOne");
 
-    await expect(deleteTeamData(teamId, requesterId)).rejects.toThrow("event cleanup failed");
+    await expect(deleteTeamData(teamId, requesterId)).rejects.toThrow("checklist cleanup failed");
 
     expect(teamDelete).not.toHaveBeenCalled();
     expect(session.endSession).toHaveBeenCalledTimes(1);
