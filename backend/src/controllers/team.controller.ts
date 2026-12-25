@@ -9,6 +9,7 @@ import { seedDefaultRolesForTeam } from "../services/role.service";
 import { createLeaveRequest } from "./leaveRequest.controller";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiError } from "../utils/ApiError";
+import { revokeTeamRoomAccess, revokeUserTeamRoomAccess } from "../sockets";
 
 function slugify(name: string): string {
   return (
@@ -82,6 +83,7 @@ export const removeMember = asyncHandler(async (req: Request, res: Response) => 
   if (role?.name === "Team Owner") throw ApiError.badRequest("The Team Owner cannot be removed from their own team");
   if (membership.userId.toString() === req.user!.id) throw ApiError.badRequest("You cannot remove yourself from the team — use Leave Team instead");
   await membership.deleteOne();
+  revokeUserTeamRoomAccess(membership.userId.toString(), teamId);
   res.json({ success: true, message: "Member removed from team" });
 });
 
@@ -100,6 +102,7 @@ export const leaveTeam = asyncHandler(async (req: Request, res: Response) => {
   }
 
   await membership.deleteOne();
+  revokeUserTeamRoomAccess(req.user!.id, teamId);
   res.json({ success: true, message: "You have left the team", data: { type: "left" } });
 });
 
@@ -179,5 +182,6 @@ export const deleteTeam = asyncHandler(async (req: Request, res: Response) => {
     LeaveRequest.deleteMany({ teamId }),
     Team.findByIdAndDelete(teamId),
   ]);
+  revokeTeamRoomAccess(teamId);
   res.json({ success: true, message: "Team deleted permanently" });
 });

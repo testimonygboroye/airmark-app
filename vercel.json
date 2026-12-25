@@ -39,7 +39,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "fix/backend-jest-tsconfig-rootdir-20261126": false
+      "fix/backend-jest-tsconfig-rootdir-20261126": false,
+      "fix/airmark-public-socket-event-isolation-20261204-qa": false
     }
   }
 }
