@@ -18,6 +18,7 @@ import { TalkbackMessage } from "../models/TalkbackMessage.model";
 import { Team } from "../models/Team.model";
 import { TeamInvite } from "../models/TeamInvite.model";
 import { ApiError } from "../utils/ApiError";
+import { touchTeamLifecycle } from "./teamLifecycle.service";
 
 /**
  * Delete a team and its owned records as one database operation.
@@ -33,6 +34,8 @@ export async function deleteTeamData(teamId: string, requesterId: string): Promi
     await session.withTransaction(async () => {
       const team = await Team.findById(teamId).session(session);
       if (!team) throw ApiError.notFound("Team not found");
+      const locked = await touchTeamLifecycle(teamId, session);
+      if (!locked) throw ApiError.notFound("Team not found");
 
       const otherMembers = await Membership.countDocuments({
         teamId,
