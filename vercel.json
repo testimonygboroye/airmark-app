@@ -36,5 +36,10 @@
         "service": "frontend"
       }
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "fix/backend-jest-tsconfig-rootdir-20261126": false
+    }
+  }
 }
