@@ -21,6 +21,29 @@ jobs:
           node-version: 24
       - name: Install locked dependencies
         run: npm ci --include=dev
+      - name: Report dependency advisories (non-blocking)
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
+          const fs = require("node:fs");
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          } catch {
+            console.log("npm audit did not return parseable JSON; dependency build continues.");
+            process.exit(0);
+          }
+          const counts = report.metadata?.vulnerabilities || {};
+          console.log("npm audit summary:", JSON.stringify(counts));
+          for (const [name, advisory] of Object.entries(report.vulnerabilities || {})) {
+            if (advisory.severity === "high" || advisory.severity === "critical") {
+              console.log(
+                `${advisory.severity}: ${name}; direct=${advisory.isDirect}; range=${advisory.range}; fix=${JSON.stringify(advisory.fixAvailable)}`
+              );
+            }
+          }
+          if (report.error) console.log("npm audit error:", report.error.code || "unknown");
+          NODE
       - run: npm run build
       - name: Type-check test files
         run: npx tsc -p tsconfig.jest.json --noEmit
