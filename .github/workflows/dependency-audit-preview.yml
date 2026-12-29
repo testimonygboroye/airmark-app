@@ -52,13 +52,13 @@ jobs:
           npm run test:unit
       - name: Commit verified non-forced lockfile updates
         run: |
-          if git diff --quiet -- backend/package-lock.json; then
+          if git diff --quiet -- package-lock.json; then
             echo "No compatible lockfile updates to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backend/package-lock.json
+          git add package-lock.json
           git commit -m "fix(deps): apply non-forced npm audit updates"
           git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Upload proposed dependency lockfile
