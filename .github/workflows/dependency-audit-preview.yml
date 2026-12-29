@@ -42,7 +42,7 @@ jobs:
             }
             for (const [name, advisory] of actionable) {
               const via = Array.isArray(advisory.via)
-                ? advisory.via.map(item => typeof item === "string" ? item : (item.name || item.title || "advisory")).join(", ")
+                ? advisory.via.map(item => typeof item === "string" ? item : [item.name || "advisory", item.title, item.url].filter(Boolean).join(" — ")).join(" | ")
                 : "not reported";
               console.log(
                 `${advisory.severity}: ${name}; direct=${advisory.isDirect}; range=${advisory.range}; fix=${JSON.stringify(advisory.fixAvailable)}; via=${via}`
