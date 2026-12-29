@@ -33,7 +33,15 @@ export async function socketAuthMiddleware(socket: Socket, next: (err?: Error) =
     // The share token is scoped to one event. Keep that scope on the socket
     // so the connection layer can use an event-only room, not the team's
     // private room.
-    const event = await Event.findOne({ publicShareToken });
+    let event;
+    try {
+      event = await Event.findOne({ publicShareToken });
+    } catch {
+      // A database outage must reject the handshake without leaking internal
+      // details or leaving Socket.IO waiting on an unhandled promise rejection.
+      next(new Error("Public share authorization unavailable"));
+      return;
+    }
     if (!event) {
       next(new Error("Invalid public share link"));
       return;
