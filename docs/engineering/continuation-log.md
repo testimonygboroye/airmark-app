@@ -18,3 +18,9 @@
 ### Lockfile review follow-up — 2026-12-29
 - Lockfile v3 retained; root package.json ranges unchanged; 232 package entries changed (11 added, 96 removed) through non-forced transitive re-resolution.
 - Node 22/24 compatibility run #52549809689 and full PR Build Check #52549819326 are queued on head 45a9983. Keep PR #15 draft until both pass and the lockfile diff is reviewed.
+
+
+### Final Airmark PR status — 2026-12-29
+- PR #15 closed unmerged after a repeated audit run re-resolved the lockfile; [PR #16](https://github.com/testimonygboroye/airmark-app/pull/16) preserves the first verified lockfile update [05a4003](https://github.com/testimonygboroye/airmark-app/commit/05a4003dfcbd8f3c5144fbec654d71d37b8cdc2b).
+- PR #16 head [7676bd3](https://github.com/testimonygboroye/airmark-app/commit/7676bd3abb6920ff5bd7a38373a3b4b8f3e9e81e) passed Node 22/24 matrix #52550157133, audit #52550157159, and full backend/frontend Build Check #52550202015.
+- 18 moderate, 0 high, 0 critical remain; no force used. Lockfile diff requires human review before merge.
