@@ -52,6 +52,23 @@ describe("public share socket authentication", () => {
     expect(next).toHaveBeenCalledWith();
   });
 
+  it("fails closed with a generic error when public share lookup is unavailable", async () => {
+    jest.spyOn(Event, "findOne").mockImplementation(() => Promise.reject(new Error("database unavailable")) as any);
+
+    const socket = {
+      handshake: { auth: { publicShareToken: "event-share-token" } },
+      data: {},
+    } as unknown as Socket;
+    const next = jest.fn();
+
+    await socketAuthMiddleware(socket, next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({
+      message: "Public share authorization unavailable",
+    }));
+    expect(socket.data.userId).toBeUndefined();
+  });
+
   it("rejects an unknown public share token", async () => {
     jest.spyOn(Event, "findOne").mockImplementation(() => Promise.resolve(null) as any);
 
