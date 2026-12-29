@@ -1,0 +1,42 @@
+name: Airmark dependency audit fix preview
+
+on:
+  push:
+    branches:
+      - fix/airmark-dependency-lock-security-20261229
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install current locked dependencies
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Apply non-breaking lockfile-only security fixes
+        run: npm audit fix --package-lock-only --no-fund
+      - name: Reinstall the proposed locked dependency tree
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Verify backend build and isolated tests
+        run: |
+          npm run build
+          npx tsc -p tsconfig.jest.json --noEmit
+          npm run test:unit
+      - name: Upload proposed dependency lockfile
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: airmark-backend-security-lockfile-preview
+          path: backend/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
