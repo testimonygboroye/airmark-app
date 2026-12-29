@@ -13,3 +13,8 @@
 - PR #15 lockfile commit [05a4003](https://github.com/testimonygboroye/airmark-app/commit/05a4003dfcbd8f3c5144fbec654d71d37b8cdc2b) applied non-forced npm audit fixes after backend build and 3 suites/29 tests passed.
 - Audit improved from 5 critical + 10 high + 20 moderate to 0 critical + 0 high + 18 moderate; package.json ranges unchanged.
 - Full PR Build Check #52549334030 needs owner approval; no bypass. No deployment.
+
+
+### Lockfile review follow-up — 2026-12-29
+- Lockfile v3 retained; root package.json ranges unchanged; 232 package entries changed (11 added, 96 removed) through non-forced transitive re-resolution.
+- Node 22/24 compatibility run #52549809689 and full PR Build Check #52549819326 are queued on head 45a9983. Keep PR #15 draft until both pass and the lockfile diff is reviewed.
