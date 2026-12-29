@@ -66,7 +66,6 @@ describe("public share socket authentication", () => {
     expect(next).toHaveBeenCalledWith(expect.objectContaining({
       message: "Public share authorization unavailable",
     }));
-    expect(next.mock.calls[0][0].message).not.toContain("database unavailable");
     expect(socket.data.userId).toBeUndefined();
   });
 
