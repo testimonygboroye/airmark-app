@@ -1,70 +1,48 @@
-name: Airmark dependency audit fix preview
+name: Airmark dependency audit report
 
 on:
   push:
     branches:
-      - fix/airmark-dependency-lock-security-20261229
+      - fix/airmark-dependency-lock-security-reviewed-20261229
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  preview:
+  audit:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
-      - name: Install current locked dependencies
+      - name: Install committed lockfile
         run: npm ci --include=dev --no-audit --no-fund
-      - name: Apply non-breaking lockfile-only security fixes
-        run: npm audit fix --package-lock-only --no-fund || echo 'Some advisories require manual review; continuing with non-forced updates only.'
-      - name: Report remaining advisories
+      - name: Report remaining dependency advisories
         run: |
-          npm audit --json > "$RUNNER_TEMP/npm-audit-after.json" || true
-          node - "$RUNNER_TEMP/npm-audit-after.json" <<'NODE'
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
           const fs = require("node:fs");
           try {
             const report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-            console.log("Remaining npm audit summary:", JSON.stringify(report.metadata?.vulnerabilities || {}));
+            console.log("npm audit summary:", JSON.stringify(report.metadata?.vulnerabilities || {}));
             for (const [name, advisory] of Object.entries(report.vulnerabilities || {})) {
               if (advisory.severity === "high" || advisory.severity === "critical") {
-                console.log(`${advisory.severity}: ${name}; direct=${advisory.isDirect}; range=${advisory.range}; fix=${JSON.stringify(advisory.fixAvailable)}`);
+                console.log(`${advisory.severity}: ${name}; direct=${advisory.isDirect}; range=${advisory.range}`);
               }
             }
           } catch {
-            console.log("No parseable post-fix audit report was produced.");
+            console.log("No parseable npm audit report was produced.");
           }
           NODE
-      - name: Reinstall the proposed locked dependency tree
-        run: npm ci --include=dev --no-audit --no-fund
       - name: Verify backend build and isolated tests
         run: |
           npm run build
           npx tsc -p tsconfig.jest.json --noEmit
           npm run test:unit
-      - name: Commit verified non-forced lockfile updates
-        run: |
-          if git diff --quiet -- package-lock.json; then
-            echo "No compatible lockfile updates to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "fix(deps): apply non-forced npm audit updates"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-      - name: Upload proposed dependency lockfile
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: airmark-backend-security-lockfile-preview
-          path: backend/package-lock.json
-          if-no-files-found: error
-          retention-days: 7
