@@ -1,0 +1,76 @@
+name: Airmark dependency audit report
+
+on:
+  push:
+    branches:
+      - fix/airmark-dependency-lock-security-reviewed-20261229
+  pull_request:
+    branches:
+      - main
+      - fix/airmark-public-share-auth-fail-closed-20261229
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install committed lockfile
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Report remaining dependency advisories
+        run: |
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
+          const fs = require("node:fs");
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          } catch {
+            console.error("npm audit did not return parseable JSON; refusing to treat the audit as passed.");
+            process.exit(1);
+          }
+          if (report.error) {
+            console.error("npm audit registry/error response:", report.error.code || report.error.message || "unknown");
+            process.exit(1);
+          }
+          const counts = report.metadata?.vulnerabilities || {};
+          console.log("npm audit summary:", JSON.stringify(counts));
+          const entries = Object.entries(report.vulnerabilities || {});
+          const actionable = entries.filter(([, advisory]) =>
+            ["moderate", "high", "critical"].includes(advisory.severity)
+          );
+          if (actionable.length === 0) {
+            console.log("No moderate, high, or critical dependency advisories were reported.");
+          }
+          for (const [name, advisory] of actionable) {
+            const via = Array.isArray(advisory.via)
+              ? advisory.via.map(item => typeof item === "string" ? item : [item.name || "advisory", item.title, item.url].filter(Boolean).join(" — ")).join(" | ")
+              : "not reported";
+            console.log(
+              `${advisory.severity}: ${name}; direct=${advisory.isDirect}; range=${advisory.range}; fix=${JSON.stringify(advisory.fixAvailable)}; via=${via}`
+            );
+          }
+          const blocking = actionable.filter(([, advisory]) =>
+            ["high", "critical"].includes(advisory.severity)
+          );
+          if (blocking.length > 0) {
+            console.error(`Blocking high/critical dependency advisories: ${blocking.length}`);
+            process.exitCode = 1;
+          }
+          NODE
+      - name: Verify backend build and isolated tests
+        run: |
+          npm run build
+          npx tsc -p tsconfig.jest.json --noEmit
+          npm run test:unit
