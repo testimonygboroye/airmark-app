@@ -12,3 +12,12 @@
 - 2026-12-20 follow-up: PR #4 public socket/WebRTC security Build Check #50505416761 passed; PR #4 and PR #11 both remain stacked on PR #1 and unmerged.
 
 - 2026-12-20 deployment visibility: connected Vercel team lists only `tgo-devstudio-prime`; no Airmark project is linked in the accessible team, so any automatic Airmark preview cannot be verified here. No deployment action was invoked.
+
+
+## 2026-12-31 run 11
+
+- Rechecked main [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0), README, package scripts, Build Check, open PRs/issues and current dependency-audit branch.
+- Updated .github/workflows/dependency-audit-preview.yml on [PR #16](https://github.com/testimonygboroye/airmark-app/pull/16), commit [c8879cdf](https://github.com/testimonygboroye/airmark-app/commit/c8879cdf40f707008913b53164f25f5d0e7b280e): invalid audit JSON/registry errors and high/critical advisories now fail the workflow; moderate findings remain reported/non-blocking.
+- New-head Build Check [#52981756508](https://github.com/testimonygboroye/airmark-app/actions/runs/52981756508) passed. Prior-head audit and Node 22/24 checks passed; the new audit-gate workflow itself still needs a dedicated run. Last verified audit: 18 moderate, 0 high, 0 critical.
+- Dated report: [2026-12-31 run 11](https://github.com/testimonygboroye/airmark-app/blob/docs/engineering-status-2026-12-14/docs/engineering/runs/2026-12-31-run11.md).
+- PR #16 remains stacked on PR #14; no merge, deployment, migration or production-data change.
