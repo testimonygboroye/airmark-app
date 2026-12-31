@@ -29,30 +29,40 @@ jobs:
           npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
           node - "$RUNNER_TEMP/npm-audit.json" <<'NODE'
           const fs = require("node:fs");
+          let report;
           try {
-            const report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-            const counts = report.metadata?.vulnerabilities || {};
-            console.log("npm audit summary:", JSON.stringify(counts));
-            const entries = Object.entries(report.vulnerabilities || {});
-            const actionable = entries.filter(([, advisory]) =>
-              ["moderate", "high", "critical"].includes(advisory.severity)
-            );
-            if (actionable.length === 0) {
-              console.log("No moderate, high, or critical dependency advisories were reported.");
-            }
-            for (const [name, advisory] of actionable) {
-              const via = Array.isArray(advisory.via)
-                ? advisory.via.map(item => typeof item === "string" ? item : [item.name || "advisory", item.title, item.url].filter(Boolean).join(" — ")).join(" | ")
-                : "not reported";
-              console.log(
-                `${advisory.severity}: ${name}; direct=${advisory.isDirect}; range=${advisory.range}; fix=${JSON.stringify(advisory.fixAvailable)}; via=${via}`
-              );
-            }
-            if (report.error) {
-              console.log("npm audit registry/error response:", report.error.code || report.error.message || "unknown");
-            }
+            report = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
           } catch {
-            console.log("No parseable npm audit report was produced.");
+            console.error("npm audit did not return parseable JSON; refusing to treat the audit as passed.");
+            process.exit(1);
+          }
+          if (report.error) {
+            console.error("npm audit registry/error response:", report.error.code || report.error.message || "unknown");
+            process.exit(1);
+          }
+          const counts = report.metadata?.vulnerabilities || {};
+          console.log("npm audit summary:", JSON.stringify(counts));
+          const entries = Object.entries(report.vulnerabilities || {});
+          const actionable = entries.filter(([, advisory]) =>
+            ["moderate", "high", "critical"].includes(advisory.severity)
+          );
+          if (actionable.length === 0) {
+            console.log("No moderate, high, or critical dependency advisories were reported.");
+          }
+          for (const [name, advisory] of actionable) {
+            const via = Array.isArray(advisory.via)
+              ? advisory.via.map(item => typeof item === "string" ? item : [item.name || "advisory", item.title, item.url].filter(Boolean).join(" — ")).join(" | ")
+              : "not reported";
+            console.log(
+              `${advisory.severity}: ${name}; direct=${advisory.isDirect}; range=${advisory.range}; fix=${JSON.stringify(advisory.fixAvailable)}; via=${via}`
+            );
+          }
+          const blocking = actionable.filter(([, advisory]) =>
+            ["high", "critical"].includes(advisory.severity)
+          );
+          if (blocking.length > 0) {
+            console.error(`Blocking high/critical dependency advisories: ${blocking.length}`);
+            process.exitCode = 1;
           }
           NODE
       - name: Verify backend build and isolated tests
