@@ -34,3 +34,8 @@
 ## Documentation-branch CI blocker — 31 December 2026
 
 The latest Build Check on this documentation branch, [#52982570842](https://github.com/testimonygboroye/airmark-app/actions/runs/52982570842), passed the frontend production build and backend production build but failed the backend Jest test-file TypeScript check with TS6059: backend/tests/*.ts is outside the inherited rootDir backend/src. This is the known main-branch test-config defect addressed by [PR #1](https://github.com/testimonygboroye/airmark-app/pull/1), which is still open/unmerged. The report-only PR #9 targets main, so its CI remains blocked until PR #1 is integrated or the docs branch is intentionally retargeted; no rebase/merge was performed. PR #16 is stacked through the corrected test-config branch and its latest Build Check and audit both passed.
+
+
+## Latest docs-branch rerun — 31 December 2026
+
+The newest documentation-branch Build Check [#52982844497](https://github.com/testimonygboroye/airmark-app/actions/runs/52982844497) repeated the same TS6059 failure in the backend test-file typecheck. Frontend production build and backend production build passed; only the test-file typecheck failed. The exact files reported were backend/tests/auth.test.ts, globalSetup.ts, health.test.ts and permissions.test.ts, all outside rootDir backend/src. The failure remains attributable to the unmerged test-config correction in PR #1, not the documentation changes.
