@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - fix/airmark-dependency-lock-security-reviewed-20261229
+  pull_request:
+    branches:
+      - main
+      - fix/airmark-public-share-auth-fail-closed-20261229
   workflow_dispatch:
 
 permissions:
