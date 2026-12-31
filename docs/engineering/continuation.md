@@ -29,3 +29,8 @@
 - The audit reported 18 moderate, 0 high and 0 critical advisories. The listed findings are in the Jest/test-tooling dependency chain, including glob/minimatch. The audit output's suggested Jest 30.2.0 remediation is marked semver-major/downgrade; no blind downgrade was applied.
 - The audit job successfully ran locked install, audit reporting, backend build, Jest TypeScript test-file check and isolated unit tests. Build Check passed frontend and backend jobs.
 - The new PR trigger for main and the stacked PR #14 base branch is active and the fail-closed gate is verified on the latest head.
+
+
+## Documentation-branch CI blocker — 31 December 2026
+
+The latest Build Check on this documentation branch, [#52982570842](https://github.com/testimonygboroye/airmark-app/actions/runs/52982570842), passed the frontend production build and backend production build but failed the backend Jest test-file TypeScript check with TS6059: backend/tests/*.ts is outside the inherited rootDir backend/src. This is the known main-branch test-config defect addressed by [PR #1](https://github.com/testimonygboroye/airmark-app/pull/1), which is still open/unmerged. The report-only PR #9 targets main, so its CI remains blocked until PR #1 is integrated or the docs branch is intentionally retargeted; no rebase/merge was performed. PR #16 is stacked through the corrected test-config branch and its latest Build Check and audit both passed.
