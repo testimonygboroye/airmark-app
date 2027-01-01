@@ -31,3 +31,11 @@
 - Inspected main `417e81d2fb4967f80503e17f8211b113dca624d0`, README, root/backend/frontend scripts, Vercel config, open PR #1/issues, test-target guard and CI. No open issues returned; main has no `docs/` directory.
 - No additional source defect; PR #1 head `5cf0d944618fe2bb8ff7aeae0b87f4c95f21612b` passed Build Check #46911911717: backend `npm ci --include=dev`, build, Jest TypeScript test-file check and isolated safety unit tests; frontend `npm ci` and build.
 - Vercel-only constraint preserved. Review branch has preview deployment disabled; existing old READY preview is not production. PR remains unmerged/undeployed. [Dated report](continuation-2026-12-03.md).
+
+
+## 2027-01-01 run 12
+
+- Rechecked main [417e81d](https://github.com/testimonygboroye/airmark-app/commit/417e81d2fb4967f80503e17f8211b113dca624d0), README, backend/frontend manifests, Build Check, Jest TypeScript configuration, open PRs/issues and latest logs. No open non-PR issues returned.
+- Docs branch Build Check [#52983435930](https://github.com/testimonygboroye/airmark-app/actions/runs/52983435930) reproduced TS6059 at `npx tsc -p tsconfig.jest.json --noEmit`; existing [PR #1](https://github.com/testimonygboroye/airmark-app/pull/1) already sets Jest `rootDir: "."`.
+- PR #16 Build Check #52982313237 and dependency audit #52982313244 passed; audit remains 18 moderate / 0 high / 0 critical. No blind forced upgrade.
+- No new application source change, secret/auth change, merge or deployment. Report: [2027-01-01 run 12](./runs/2027-01-01-run12.md). Next: fresh PR #1 CI, then review stacked PR order.
